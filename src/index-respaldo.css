@@ -1,0 +1,358 @@
+/*LOGIN*/
+.login-page {
+  min-height: 100vh;
+  background-color: #3a3a3a;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/*CAJA LOGIN*/
+.login-card {
+  width: 380px;
+  background-color: #070707;
+  border: 1px solid #c9a227;
+  border-radius: 18px;
+  padding: 35px;
+  text-align: center;
+}
+
+/*LOGO LOGIN*/
+.login-logo {
+  width: 160px;
+  margin-bottom: 15px;
+}
+
+/*TEXTO LOGIN*/
+.login-card label {
+  display: block;
+  text-align: left;
+  margin-top: 15px;
+  margin-bottom: 6px;
+  color: white;
+}
+
+/*CAJAS LOGIN*/
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c9a227;
+  border-radius: 8px;
+  background-color: #111;
+  color: white;
+  box-sizing: border-box;
+}
+/*SELECT LOGIN*/
+.login-select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c9a227;
+  border-radius: 8px;
+  background-color: #111;
+  color: white;
+  box-sizing: border-box;
+}
+/*BOTON INGRESAR*/
+.btn-login {
+  width: 50%;
+  margin-top: 20px;
+  margin-left: auto;
+  margin-right: auto;
+  justify-content: center;
+
+}
+
+/*TEXTO INFERIOR*/
+.login-card span {
+  display: block;
+  margin-top: 20px;
+  color: #c9a227;
+}
+
+
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background-color: #010101;
+  color: white;
+  text-align: center;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.logo {
+  width: 100px;
+}
+
+.titulo {
+  font-size: 40px;
+  margin: 0;
+}
+
+.subtitulo {
+  text-align: center;
+  margin-top: 10px;
+  margin-bottom: 20px;
+  color: #ffffff;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 8px;
+  width: 150px;
+  border: 1px solid yellow;
+  border-radius: 5px;
+  background-color: #941111;
+  color: rgb(243, 219, 2);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:hover {
+  background-color: #088814;
+}
+
+.btn-eliminar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  margin-left: 10px;
+
+  background-color: green;
+  color: white;
+
+  border: none;
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+.btn-eliminar:hover {
+  background-color: red;
+}
+
+.btn-basura {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+
+  margin-left: 10px;
+
+  background-color: #752424;
+  color: rgb(252, 3, 3);
+
+  border: none;
+  border-radius: 8px;
+
+  cursor: pointer;
+}
+
+.producto{
+    flex:1;
+}
+
+.btn-basura:hover {
+  background-color: rgb(186, 117, 117);
+}
+
+h1, h2, h3 {
+  margin: 0;
+}
+
+hr {
+  margin: 20px 0;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+/*ITEM DEL PEDIDO*/
+li{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:10px 0;
+  padding:15px;
+  background-color:#5a4e4e;
+  border-radius:10px;
+}
+
+/*INFORMACION DEL PRODUCTO*/
+.producto-info{
+  flex:1;
+  font-size:28px;
+}
+/*BOTONES DEL PEDIDO*/
+.acciones{
+  display:flex;
+    gap:12px;
+    margin-left:20px;
+}
+
+/*para que los botones esten en cuadricula*/
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+
+/*BARRA SUPERIOR MESERO*/
+.barra-superiorM{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  margin-top: 15px;
+  margin-bottom: 20px;
+}
+
+
+/*BARRA SUPERIOR DESPACHO*/
+.barra-superior{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  margin-top: 15px;
+  margin-bottom: 20px;
+}
+
+/*BOTONES BARRA*/
+.barra-botones{
+  display:flex;
+  gap:5px;
+}
+
+/*BOTON CAMBIAR*/
+.btn-cambiar{
+  width:120px;
+  justify-content:center;
+}
+
+/*BOTON CERRAR*/
+.btn-salir{
+  width:110px;
+  justify-content:center;
+}
+/*USUARIO EN VENTANAS*/
+.usuario{
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/*Boton eNVIAR cOCINA*/
+.btn-enviar {
+  width: 220px;
+  margin: 20px auto;
+  justify-content: center;
+  background-color: #198754;
+  color: white;
+  display: flex;
+  align-items: center;
+  }
+
+/*Efecto Boton eNVIAR cOCINA*/
+.btn-enviar:hover {
+  background-color: #146c43;
+  }
+
+/*Boton Preparando*/
+.btn-preparando {
+  width: 200px;
+  margin: 20px auto;
+  justify-content: center;
+  background-color: #d98b00;
+  color: white;
+}
+
+/*Boton Listo*/
+.btn-listo {
+  width: 200px;
+  margin: 20px auto;
+  justify-content: center;
+  background-color: #0b7a20;
+  color: white;
+}
+
+/*para que se deshabilite*/
+.btn-deshabilitado{
+  width: 200px;
+  margin: 20px auto;
+  justify-content: center;
+  background-color: gray;
+  color: white;
+  cursor: not-allowed;
+}
+/*ESTADO PEDIDO*/
+.estado-pedido{
+  background-color: #1f1f1f;
+  border: 1px solid yellow;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 20px auto;
+  max-width: 350px;
+}
+
+/*TITULO ESTADO*/
+.estado-pedido h3{
+  margin-bottom: 10px;
+  color: yellow;
+}
+
+/*TEXTO ESTADO*/
+.estado-pedido h2{
+  margin: 0;
+}
+/*ITEM PEDIDO COCINA*/
+.item-cocina{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:22px;
+  font-weight:bold;
+  padding: 10px;
+}
+
+/*Boton para caja*/
+.btn-caja{
+  width: 200px;
+  margin: 20px auto;
+  justify-content: center;
+  background-color: #4b2c83;
+  color: white;
+}
+
+/*Boton para Cobarar*/
+.btn-cobrar{
+  width: 200px;
+  margin: 20px auto;
+  justify-content: center;
+  background-color: #0b7a20;
+  color: white;
+}
