@@ -1,79 +1,62 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 function Cocina({
   pedido,
   mesa,
   estadoPedido,
   setEstadoPedido,
+  estadoProductos,
+  setEstadoProductos,
   cerrarSesion
 }) {
-  /*
-    GUARDA EL ESTADO INDIVIDUAL DE CADA PRODUCTO.
+  /* ==================================================
+     INFORMACIÓN GENERAL DEL PEDIDO
+  ================================================== */
 
-    Ejemplo:
-    {
-      Pizza: "preparando",
-      Hamburguesa: "listo"
-    }
-  */
-  const [estadoProductos, setEstadoProductos] = useState({});
-
-  /* CALCULA LA CANTIDAD TOTAL DE PRODUCTOS */
+  /* Calcula la cantidad total de unidades solicitadas */
   const totalProductos = pedido.reduce(
-    (acumulador, item) => acumulador + item.cantidad,
+    (acumulador, item) =>
+      acumulador + item.cantidad,
     0
   );
 
-  /* HORA EN LA QUE SE VISUALIZA EL PEDIDO */
-  const horaActual = new Date().toLocaleTimeString("es-EC", {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-
-  /*
-    CUANDO LLEGA UN NUEVO PEDIDO,
-    CREA EL ESTADO INICIAL DE CADA PRODUCTO.
-  */
-  useEffect(() => {
-    if (pedido.length === 0) {
-      setEstadoProductos({});
-      return;
+  /* Hora en la que se visualiza el pedido */
+  const horaActual = new Date().toLocaleTimeString(
+    "es-EC",
+    {
+      hour: "2-digit",
+      minute: "2-digit"
     }
+  );
 
-    setEstadoProductos((estadosAnteriores) => {
-      const nuevosEstados = {};
-
-      pedido.forEach((item) => {
-        /*
-          Si el producto ya tenía un estado, lo conserva.
-          Si es nuevo, comienza como "pendiente".
-        */
-        nuevosEstados[item.nombre] =
-          estadosAnteriores[item.nombre] || "pendiente";
-      });
-
-      return nuevosEstados;
-    });
-  }, [pedido]);
+  /* ==================================================
+     CONTROL DEL ESTADO GENERAL
+  ================================================== */
 
   /*
-    CORRIGE EL ESTADO GENERAL CUANDO LLEGA UN PEDIDO.
-
-    Esto evita que todos los botones aparezcan bloqueados
-    si estadoPedido tenía otro valor.
+    Verifica que el estado general tenga
+    uno de los valores permitidos.
   */
   useEffect(() => {
     if (
       pedido.length > 0 &&
-      !["nuevo", "preparando", "listo"].includes(estadoPedido)
+      !["nuevo", "preparando", "listo"].includes(
+        estadoPedido
+      )
     ) {
       setEstadoPedido("nuevo");
     }
-  }, [pedido, estadoPedido, setEstadoPedido]);
+  }, [
+    pedido,
+    estadoPedido,
+    setEstadoPedido
+  ]);
 
   /*
-    INICIA LA PREPARACIÓN DEL PEDIDO COMPLETO.
-    Todos los productos pendientes pasan a "preparando".
+    Inicia la preparación del pedido completo.
+
+    Todos los productos pendientes pasan
+    automáticamente a "preparando".
   */
   const iniciarPreparacion = () => {
     setEstadoPedido("preparando");
@@ -82,6 +65,12 @@ function Cocina({
       const nuevosEstados = {};
 
       pedido.forEach((item) => {
+        /*
+          Si un producto ya estaba listo,
+          conserva ese estado.
+
+          Los demás pasan a preparando.
+        */
         nuevosEstados[item.nombre] =
           estadosAnteriores[item.nombre] === "listo"
             ? "listo"
@@ -93,9 +82,11 @@ function Cocina({
   };
 
   /*
-    MARCA UN PRODUCTO ESPECÍFICO COMO LISTO.
+    Marca un producto específico como listo.
   */
-  const marcarProductoListo = (nombreProducto) => {
+  const marcarProductoListo = (
+    nombreProducto
+  ) => {
     setEstadoProductos((estadosAnteriores) => ({
       ...estadosAnteriores,
       [nombreProducto]: "listo"
@@ -103,10 +94,11 @@ function Cocina({
   };
 
   /*
-    REVISA SI TODOS LOS PRODUCTOS ESTÁN LISTOS.
+    Revisa automáticamente si todos
+    los productos están listos.
 
-    Cuando todos estén listos, cambia automáticamente
-    el estado general del pedido a "listo".
+    Cuando todos estén listos,
+    el pedido completo pasa a "listo".
   */
   useEffect(() => {
     if (pedido.length === 0) {
@@ -114,10 +106,14 @@ function Cocina({
     }
 
     const todosListos = pedido.every(
-      (item) => estadoProductos[item.nombre] === "listo"
+      (item) =>
+        estadoProductos[item.nombre] === "listo"
     );
 
-    if (todosListos && estadoPedido !== "listo") {
+    if (
+      todosListos &&
+      estadoPedido !== "listo"
+    ) {
       setEstadoPedido("listo");
     }
   }, [
@@ -127,21 +123,27 @@ function Cocina({
     setEstadoPedido
   ]);
 
-  /* CUENTA CUÁNTOS PRODUCTOS ESTÁN LISTOS */
+  /* Cuenta cuántos productos están listos */
   const productosListos = pedido.filter(
-    (item) => estadoProductos[item.nombre] === "listo"
+    (item) =>
+      estadoProductos[item.nombre] === "listo"
   ).length;
 
-  /* CALCULA EL PORCENTAJE DE AVANCE */
+  /* Calcula el porcentaje de avance */
   const porcentajeAvance =
     pedido.length === 0
       ? 0
-      : Math.round((productosListos / pedido.length) * 100);
+      : Math.round(
+          (productosListos / pedido.length) * 100
+        );
 
   return (
     <div className="despacho-layout">
 
-      {/* SIDEBAR DEL DESPACHO */}
+      {/* =============================================
+          SIDEBAR DE DESPACHO
+      ============================================== */}
+
       <aside className="despacho-sidebar">
 
         <div className="despacho-logo">
@@ -209,10 +211,14 @@ function Cocina({
 
       </aside>
 
-      {/* CONTENIDO PRINCIPAL */}
+      {/* =============================================
+          CONTENIDO PRINCIPAL
+      ============================================== */}
+
       <main className="despacho-contenido">
 
         {/* ENCABEZADO */}
+
         <div className="despacho-encabezado">
 
           <div>
@@ -223,7 +229,8 @@ function Cocina({
             <h1>Despacho de Cocina</h1>
 
             <p>
-              Administre la preparación y entrega de los pedidos
+              Administre la preparación y entrega
+              de los pedidos
             </p>
           </div>
 
@@ -241,6 +248,7 @@ function Cocina({
 
             <div>
               <span>Listos</span>
+
               <strong>
                 {productosListos}/{pedido.length}
               </strong>
@@ -250,28 +258,41 @@ function Cocina({
 
         </div>
 
-        {/* MENSAJE SIN PEDIDOS */}
+        {/* =============================================
+            MENSAJE CUANDO NO HAY PEDIDOS
+        ============================================== */}
+
         {pedido.length === 0 ? (
 
           <div className="despacho-vacio">
+
             <span>🔔</span>
 
-            <h2>No existen pedidos pendientes</h2>
+            <h2>
+              No existen pedidos pendientes
+            </h2>
 
             <p>
-              Los pedidos enviados por los meseros aparecerán aquí.
+              Los pedidos enviados por los meseros
+              aparecerán aquí.
             </p>
+
           </div>
 
         ) : (
 
-          /* TARJETA DEL PEDIDO */
+          /* ===========================================
+             TARJETA DEL PEDIDO
+          ============================================ */
+
           <section className="despacho-pedido-card">
 
             {/* CABECERA DEL PEDIDO */}
+
             <div className="despacho-pedido-cabecera">
 
               <div>
+
                 <span className="despacho-numero">
                   Pedido #001
                 </span>
@@ -281,6 +302,7 @@ function Cocina({
                 <p>
                   Recibido a las {horaActual}
                 </p>
+
               </div>
 
               <span
@@ -298,38 +320,54 @@ function Cocina({
 
             </div>
 
-            {/* PROGRESO DEL PEDIDO */}
+            {/* =========================================
+                PROGRESO DEL PEDIDO
+            ========================================== */}
+
             <div className="despacho-progreso">
 
               <div className="despacho-progreso-texto">
-                <span>Progreso del pedido</span>
+
+                <span>
+                  Progreso del pedido
+                </span>
 
                 <strong>
-                  {productosListos} de {pedido.length} productos listos
+                  {productosListos} de{" "}
+                  {pedido.length} productos listos
                 </strong>
+
               </div>
 
               <div className="despacho-progreso-barra">
+
                 <div
                   className="despacho-progreso-relleno"
                   style={{
                     width: `${porcentajeAvance}%`
                   }}
                 />
+
               </div>
 
             </div>
 
-            {/* PRODUCTOS DEL PEDIDO */}
+            {/* =========================================
+                PRODUCTOS DEL PEDIDO
+            ========================================== */}
+
             <div className="despacho-productos">
 
               {pedido.map((item) => {
                 const estadoProducto =
-                  estadoProductos[item.nombre] || "pendiente";
+                  estadoProductos[item.nombre] ||
+                  "pendiente";
 
                 return (
                   <div
-                    className={`despacho-producto producto-${estadoProducto}`}
+                    className={
+                      `despacho-producto producto-${estadoProducto}`
+                    }
                     key={item.nombre}
                   >
 
@@ -343,26 +381,54 @@ function Cocina({
 
                     <div className="despacho-producto-info">
 
-                      <strong>{item.nombre}</strong>
+                      <strong>
+                        {item.nombre}
+                      </strong>
 
                       <span>
-                        Cantidad solicitada: {item.cantidad}
+                        Cantidad solicitada:{" "}
+                        {item.cantidad}
                       </span>
 
+                      {/* OBSERVACIÓN DEL MESERO */}
+
+                      {item.observacion && (
+                        <div className="despacho-producto-observacion">
+
+                          <strong>
+                            📝 Observación
+                          </strong>
+
+                          <p>
+                            {item.observacion}
+                          </p>
+
+                        </div>
+                      )}
+
+                      {/* ESTADO INDIVIDUAL */}
+
                       <span
-                        className={`producto-estado estado-producto-${estadoProducto}`}
+                        className={
+                          `producto-estado estado-producto-${estadoProducto}`
+                        }
                       >
-                        {estadoProducto === "pendiente" &&
+                        {estadoProducto ===
+                          "pendiente" &&
                           "⏳ Pendiente"}
 
-                        {estadoProducto === "preparando" &&
+                        {estadoProducto ===
+                          "preparando" &&
                           "👨‍🍳 Preparando"}
 
-                        {estadoProducto === "listo" &&
+                        {estadoProducto ===
+                          "listo" &&
                           "✅ Listo"}
                       </span>
 
                     </div>
+
+                    {/* ACCIONES DEL PRODUCTO */}
 
                     <div className="despacho-producto-accion">
 
@@ -372,12 +438,15 @@ function Cocina({
                         </span>
                       )}
 
-                      {estadoPedido === "preparando" &&
+                      {estadoPedido ===
+                        "preparando" &&
                         estadoProducto !== "listo" && (
                           <button
                             className="btn-producto-listo"
                             onClick={() =>
-                              marcarProductoListo(item.nombre)
+                              marcarProductoListo(
+                                item.nombre
+                              )
                             }
                           >
                             ✅ Marcar listo
@@ -398,16 +467,27 @@ function Cocina({
 
             </div>
 
-            {/* OBSERVACIONES */}
+            {/* =========================================
+                OBSERVACIÓN GENERAL DEL PEDIDO
+            ========================================== */}
+
             <div className="despacho-observaciones">
-              <span>📝 Observaciones</span>
+
+              <span>
+                📝 Observaciones generales
+              </span>
 
               <p>
-                Sin observaciones adicionales para este pedido.
+                Sin observaciones adicionales
+                para este pedido.
               </p>
+
             </div>
 
-            {/* ESTADOS GENERALES */}
+            {/* =========================================
+                BOTONES DEL ESTADO GENERAL
+            ========================================== */}
+
             <div className="despacho-acciones">
 
               <button
@@ -420,27 +500,36 @@ function Cocina({
               <button
                 className="btn-estado btn-preparando"
                 onClick={iniciarPreparacion}
-                disabled={estadoPedido !== "nuevo"}
+                disabled={
+                  estadoPedido !== "nuevo"
+                }
               >
                 👨‍🍳 Iniciar preparación
               </button>
 
               <button
                 className="btn-estado btn-listo"
-                disabled={estadoPedido !== "listo"}
+                disabled={
+                  estadoPedido !== "listo"
+                }
               >
                 ✅ Pedido completo
               </button>
 
             </div>
 
-            {/* CONFIRMACIÓN FINAL */}
+            {/* =========================================
+                CONFIRMACIÓN FINAL
+            ========================================== */}
+
             {estadoPedido === "listo" && (
               <div className="despacho-confirmacion">
 
                 <div>
+
                   <strong>
-                    ✅ Pedido completo y listo para retirar
+                    ✅ Pedido completo y listo
+                    para retirar
                   </strong>
 
                   <span>
@@ -448,9 +537,11 @@ function Cocina({
                   </span>
 
                   <span>
-                    Todos los productos están terminados.
-                    Esperando que el mesero retire el pedido.
+                    Todos los productos están
+                    terminados. Esperando que el
+                    mesero retire el pedido.
                   </span>
+
                 </div>
 
               </div>

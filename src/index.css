@@ -1600,3 +1600,399 @@ li {
     flex-direction: column;
   }
 }
+
+/* ==================================================
+   OBSERVACIONES DEL PRODUCTO
+================================================== */
+
+.btn-observacion {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #e6c86e;
+  background-color: rgba(230, 200, 110, 0.1);
+
+  border: 1px solid rgba(230, 200, 110, 0.3);
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.btn-observacion:hover {
+  background-color: rgba(230, 200, 110, 0.2);
+  transform: translateY(-1px);
+}
+
+.pedido-observacion-guardada {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  background-color: rgba(230, 200, 110, 0.08);
+  border: 1px solid rgba(230, 200, 110, 0.2);
+  border-radius: 9px;
+}
+
+.pedido-observacion-guardada p {
+  flex: 1;
+  margin: 0;
+
+  color: #e8e8e8;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.pedido-observacion-guardada button {
+  padding: 4px 7px;
+
+  color: #e6c86e;
+  background-color: transparent;
+
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.pedido-observacion-formulario {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+
+  background-color: #202020;
+  border: 1px solid rgba(230, 200, 110, 0.3);
+  border-radius: 10px;
+}
+
+.pedido-observacion-formulario label {
+  display: block;
+  margin-bottom: 8px;
+
+  color: #f1f1f1;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.pedido-observacion-formulario textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 10px;
+
+  resize: vertical;
+
+  color: #ffffff;
+  background-color: #161616;
+
+  border: 1px solid #3b3b3b;
+  border-radius: 8px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.pedido-observacion-formulario textarea:focus {
+  border-color: #d7b85d;
+}
+
+.pedido-observacion-contador {
+  margin-top: 5px;
+
+  color: #999999;
+  text-align: right;
+  font-size: 11px;
+}
+
+.pedido-observacion-botones {
+  margin-top: 10px;
+
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-cancelar-observacion,
+.btn-guardar-observacion {
+  width: auto;
+  padding: 8px 13px;
+
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.btn-cancelar-observacion {
+  color: #cccccc;
+  background-color: #303030;
+  border: 1px solid #484848;
+}
+
+.btn-guardar-observacion {
+  color: #17130a;
+  background-color: #d7b85d;
+  border: 1px solid #d7b85d;
+}
+
+.btn-guardar-observacion:hover {
+  background-color: #e5ca77;
+}
+
+/* BOTONES BLOQUEADOS CUANDO NO HAY PEDIDO */
+
+.btn-enviar:disabled,
+.btn-caja:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+/* ==================================================
+   OBSERVACIÓN DEL PRODUCTO EN DESPACHO
+================================================== */
+
+.despacho-producto-observacion {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 11px;
+
+  background-color: rgba(215, 184, 93, 0.1);
+  border: 1px solid rgba(215, 184, 93, 0.35);
+  border-left: 4px solid #d7b85d;
+  border-radius: 8px;
+}
+
+.despacho-producto-observacion strong {
+  display: block;
+  margin-bottom: 4px;
+
+  color: #e6c86e;
+  font-size: 12px;
+}
+
+.despacho-producto-observacion p {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/* ==================================================
+   ESTADO GENERAL DEL PEDIDO EN MESERO
+================================================== */
+
+.pedido-estado-general {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+/* Pedido enviado, pero todavía no inicia preparación */
+.pedido-estado-nuevo {
+  color: #f2c96d;
+  background: rgba(201, 162, 78, 0.12);
+  border-color: rgba(201, 162, 78, 0.35);
+}
+
+/* Pedido en preparación */
+.pedido-estado-preparando {
+  color: #ffb74d;
+  background: rgba(255, 152, 0, 0.12);
+  border-color: rgba(255, 152, 0, 0.35);
+}
+
+/* Pedido completamente listo */
+.pedido-estado-listo {
+  color: #5edc8a;
+  background: rgba(46, 204, 113, 0.12);
+  border-color: rgba(46, 204, 113, 0.35);
+}
+
+
+/* ==================================================
+   ESTADO INDIVIDUAL DE CADA PRODUCTO
+================================================== */
+
+.pedido-producto-estado {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin-top: 9px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+
+.pedido-producto-estado span {
+  font-size: 14px;
+}
+
+.pedido-producto-estado strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+/* PRODUCTO PENDIENTE */
+
+.estado-mesero-pendiente {
+  color: #d0d0d0;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+
+/* PRODUCTO EN PREPARACIÓN */
+
+.estado-mesero-preparando {
+  color: #ffb74d;
+  background: rgba(255, 152, 0, 0.12);
+  border-color: rgba(255, 152, 0, 0.35);
+}
+
+
+/* PRODUCTO LISTO PARA RETIRAR */
+
+.estado-mesero-listo {
+  color: #5edc8a;
+  background: rgba(46, 204, 113, 0.14);
+  border-color: rgba(46, 204, 113, 0.4);
+  animation: productoListoPulso 1.8s infinite;
+}
+
+
+/* PRODUCTO RETIRADO */
+
+.estado-mesero-retirado {
+  color: #72a8ff;
+  background: rgba(52, 152, 219, 0.12);
+  border-color: rgba(52, 152, 219, 0.35);
+}
+
+
+/* ==================================================
+   TARJETA SEGÚN EL ESTADO DEL PRODUCTO
+================================================== */
+
+.pedido-item-pendiente {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.pedido-item-preparando {
+  border-color: rgba(255, 152, 0, 0.3);
+}
+
+.pedido-item-listo {
+  border-color: rgba(46, 204, 113, 0.45);
+  box-shadow: 0 0 18px rgba(46, 204, 113, 0.08);
+}
+
+.pedido-item-retirado {
+  border-color: rgba(52, 152, 219, 0.3);
+  opacity: 0.8;
+}
+
+
+/* ==================================================
+   ANIMACIÓN PARA PRODUCTO LISTO
+================================================== */
+
+@keyframes productoListoPulso {
+  0% {
+    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.35);
+  }
+
+  70% {
+    box-shadow: 0 0 0 7px rgba(46, 204, 113, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);
+  }
+}
+
+
+/* ==================================================
+   BOTONES BLOQUEADOS DESPUÉS DE ENVIAR
+================================================== */
+
+.pedido-item-acciones button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+  filter: grayscale(0.5);
+  transform: none;
+}
+
+.pedido-item-acciones button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* ==================================================
+   MENSAJE DE CONFIRMACIÓN DEL PEDIDO
+================================================== */
+
+.pedido-confirmado {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #f2c96d;
+  background: rgba(201, 162, 78, 0.1);
+  border: 1px solid rgba(201, 162, 78, 0.25);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+
+/* ==================================================
+   BOTÓN ENVIAR CUANDO EL PEDIDO YA FUE ENVIADO
+================================================== */
+
+.btn-enviar:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.btn-enviar:disabled:hover {
+  transform: none;
+}
+
+
+/* ==================================================
+   AJUSTE PARA PANTALLAS PEQUEÑAS
+================================================== */
+
+@media (max-width: 768px) {
+  .pedido-encabezado {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .pedido-estado-general {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+
+  .pedido-producto-estado {
+    font-size: 11px;
+  }
+}
