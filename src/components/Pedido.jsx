@@ -2,54 +2,114 @@ import { useState } from "react";
 
 function Pedido({
   pedido,
+  pedidoAdicional,
   aumentarItem,
   actualizarObservacion,
+  actualizarObservacionAdicional,
   eliminarItem,
   eliminarTodo,
+  aumentarAdicional,
+  disminuirAdicional,
+  eliminarAdicional,
+  enviarAdicional,
   enviarPedido,
   pedidoEnviado,
   estadoPedido,
   estadoProductos,
+  retirarProducto,
   irCaja
 }) {
-  /*
-    Guarda el nombre del producto cuya observación
-    se está editando en ese momento.
-  */
+  /* ==================================================
+     ESTADOS PARA OBSERVACIONES
+  ================================================== */
+
   const [productoEditando, setProductoEditando] =
     useState(null);
 
-  /*
-    Guarda temporalmente el texto escrito antes
-    de enviarlo a App.jsx.
-  */
   const [textoObservacion, setTextoObservacion] =
     useState("");
 
-  /*
-    Calcula el total completo del pedido.
-  */
-  const total = pedido.reduce(
-    (acumulador, item) =>
-      acumulador + item.precio * item.cantidad,
+  const [adicionalEditando, setAdicionalEditando] =
+    useState(null);
+
+  const [textoObservacionAdicional, setTextoObservacionAdicional] =
+    useState("");
+
+  /* ==================================================
+     TOTALES
+  ================================================== */
+
+  const totalPedido = pedido.reduce(
+    (acc, item) =>
+      acc + item.precio * item.cantidad,
     0
   );
 
-  /*
-    Abre el formulario de observación.
+  const totalAdicional = pedidoAdicional.reduce(
+    (acc, item) =>
+      acc + item.precio * item.cantidad,
+    0
+  );
 
-    Si el producto ya tiene una observación,
-    muestra el texto guardado para poder editarlo.
+  const totalGeneral =
+    totalPedido + totalAdicional;
+
+  /* ==================================================
+     ESTADO DE PRODUCTOS
+  ================================================== */
+
+  /*
+    IMPORTANTE:
+    Los productos originales usan el nombre.
+    Los adicionales enviados pueden utilizar estadoKey.
   */
-  const abrirObservacion = (item) => {
-    setProductoEditando(item.nombre);
-    setTextoObservacion(item.observacion || "");
+  const obtenerClaveEstado = (item) => {
+    return item.estadoKey || item.nombre;
+  };
+
+  const obtenerEstadoProducto = (item) => {
+    const clave = obtenerClaveEstado(item);
+
+    return (
+      estadoProductos?.[clave] ||
+      "pendiente"
+    );
   };
 
   /*
-    Guarda la observación en App.jsx.
+    Todos los productos enviados deben estar retirados
+    antes de poder solicitar la cuenta.
+
+    Además no puede existir un adicional pendiente
+    de enviar.
   */
-  const guardarObservacion = (nombreProducto) => {
+  const todosRetirados =
+    pedido.length > 0 &&
+    pedido.every((item) => {
+      const clave = obtenerClaveEstado(item);
+
+      return (
+        estadoProductos?.[clave] ===
+        "retirado"
+      );
+    }) &&
+    pedidoAdicional.length === 0;
+
+  /* ==================================================
+     OBSERVACIÓN PEDIDO ORIGINAL
+  ================================================== */
+
+  const abrirObservacion = (item) => {
+    setProductoEditando(item.nombre);
+
+    setTextoObservacion(
+      item.observacion || ""
+    );
+  };
+
+  const guardarObservacion = (
+    nombreProducto
+  ) => {
     actualizarObservacion(
       nombreProducto,
       textoObservacion.trim()
@@ -59,33 +119,46 @@ function Pedido({
     setTextoObservacion("");
   };
 
-  /*
-    Cierra el formulario sin guardar cambios.
-  */
   const cancelarObservacion = () => {
     setProductoEditando(null);
     setTextoObservacion("");
   };
 
-  /*
-    Obtiene el estado individual de un producto.
+  /* ==================================================
+     OBSERVACIÓN ADICIONAL
+  ================================================== */
 
-    Si todavía no tiene un estado registrado,
-    se considera pendiente.
-  */
-  const obtenerEstadoProducto = (nombreProducto) => {
-    return (
-      estadoProductos?.[nombreProducto] ||
-      "pendiente"
+  const abrirObservacionAdicional = (item) => {
+    setAdicionalEditando(item.nombre);
+
+    setTextoObservacionAdicional(
+      item.observacion || ""
     );
+  };
+
+  const guardarObservacionAdicional = (
+    nombreProducto
+  ) => {
+    actualizarObservacionAdicional(
+      nombreProducto,
+      textoObservacionAdicional.trim()
+    );
+
+    setAdicionalEditando(null);
+    setTextoObservacionAdicional("");
+  };
+
+  const cancelarObservacionAdicional = () => {
+    setAdicionalEditando(null);
+    setTextoObservacionAdicional("");
   };
 
   return (
     <div className="pedido-panel">
 
-      {/* ===========================================
-          ENCABEZADO DEL PEDIDO
-      ============================================ */}
+      {/* ==================================================
+          ENCABEZADO
+      ================================================== */}
 
       <div className="pedido-encabezado">
 
@@ -93,11 +166,11 @@ function Pedido({
           <h2>🧾 Pedido Actual</h2>
 
           <p>
-            Revise los productos antes de enviar
+            {pedidoEnviado
+              ? "Seguimiento del pedido de la mesa"
+              : "Revise los productos antes de enviar"}
           </p>
         </div>
-
-        {/* ESTADO GENERAL DEL PEDIDO */}
 
         {pedidoEnviado && (
           <span
@@ -116,43 +189,39 @@ function Pedido({
 
       </div>
 
-      {/* ===========================================
-          PEDIDO VACÍO
-      ============================================ */}
+      {/* ==================================================
+          PEDIDO ORIGINAL / PRODUCTOS YA ENVIADOS
+      ================================================== */}
 
       {pedido.length === 0 ? (
 
         <div className="pedido-vacio">
-
           <span>🛒</span>
-
           <p>No hay productos agregados</p>
-
         </div>
 
       ) : (
 
-        /* =========================================
-           LISTA DE PRODUCTOS
-        ========================================== */
-
         <div className="pedido-lista">
 
-          {pedido.map((item) => {
-            /*
-              Busca el estado actual del producto
-              enviado por Despacho.
-            */
+          {pedido.map((item, index) => {
+
             const estadoProducto =
-              obtenerEstadoProducto(item.nombre);
+              obtenerEstadoProducto(item);
+
+            const claveEstado =
+              obtenerClaveEstado(item);
 
             return (
               <div
                 className={`pedido-item pedido-item-${estadoProducto}`}
-                key={item.nombre}
+                key={
+                  item.estadoKey ||
+                  `${item.nombre}-${index}`
+                }
               >
 
-                {/* INFORMACIÓN DEL PRODUCTO */}
+                {/* PRODUCTO */}
 
                 <div className="pedido-item-datos">
 
@@ -162,7 +231,15 @@ function Pedido({
 
                   <div>
 
-                    <strong>{item.nombre}</strong>
+                    <strong>
+                      {item.nombre}
+
+                      {item.esAdicional && (
+                        <span className="etiqueta-adicional">
+                          {" "}ADICIONAL
+                        </span>
+                      )}
+                    </strong>
 
                     <small>
                       $ {Number(item.precio).toFixed(2)}
@@ -172,14 +249,13 @@ function Pedido({
 
                 </div>
 
-                {/* =================================
-                    ESTADO INDIVIDUAL DEL PRODUCTO
-                ================================== */}
+                {/* ESTADO */}
 
                 {pedidoEnviado && (
                   <div
                     className={`pedido-producto-estado estado-mesero-${estadoProducto}`}
                   >
+
                     {estadoProducto === "pendiente" && (
                       <>
                         <span>⏳</span>
@@ -206,15 +282,27 @@ function Pedido({
                     {estadoProducto === "retirado" && (
                       <>
                         <span>🛎️</span>
-                        <strong>Retirado</strong>
+                        <strong>Entregado</strong>
                       </>
                     )}
+
                   </div>
                 )}
 
-                {/* =================================
-                    BOTONES DE CANTIDAD
-                ================================== */}
+                {/* ENTREGAR AL CLIENTE */}
+
+                {estadoProducto === "listo" && (
+                  <button
+                    className="btn-retirar-producto"
+                    onClick={() =>
+                      retirarProducto(claveEstado)
+                    }
+                  >
+                    🍽️ Entregar
+                  </button>
+                )}
+
+                {/* BOTONES DEL PEDIDO ORIGINAL */}
 
                 <div className="pedido-item-acciones">
 
@@ -224,11 +312,6 @@ function Pedido({
                       eliminarItem(item.nombre)
                     }
                     disabled={pedidoEnviado}
-                    title={
-                      pedidoEnviado
-                        ? "El pedido ya fue enviado"
-                        : "Disminuir cantidad"
-                    }
                   >
                     −
                   </button>
@@ -243,11 +326,6 @@ function Pedido({
                       aumentarItem(item.nombre)
                     }
                     disabled={pedidoEnviado}
-                    title={
-                      pedidoEnviado
-                        ? "El pedido ya fue enviado"
-                        : "Aumentar cantidad"
-                    }
                   >
                     +
                   </button>
@@ -258,11 +336,6 @@ function Pedido({
                       abrirObservacion(item)
                     }
                     disabled={pedidoEnviado}
-                    title={
-                      pedidoEnviado
-                        ? "El pedido ya fue enviado"
-                        : "Agregar observación"
-                    }
                   >
                     📝
                   </button>
@@ -273,27 +346,22 @@ function Pedido({
                       eliminarTodo(item.nombre)
                     }
                     disabled={pedidoEnviado}
-                    title={
-                      pedidoEnviado
-                        ? "El pedido ya fue enviado"
-                        : "Eliminar producto"
-                    }
                   >
                     🗑️
                   </button>
 
                 </div>
 
-                {/* =================================
-                    OBSERVACIÓN GUARDADA
-                ================================== */}
+                {/* OBSERVACIÓN GUARDADA */}
 
                 {item.observacion && (
                   <div className="pedido-observacion-guardada">
 
                     <span>📝</span>
 
-                    <p>{item.observacion}</p>
+                    <p>
+                      {item.observacion}
+                    </p>
 
                     {!pedidoEnviado && (
                       <button
@@ -308,12 +376,12 @@ function Pedido({
                   </div>
                 )}
 
-                {/* =================================
-                    FORMULARIO DE OBSERVACIÓN
-                ================================== */}
+                {/* FORMULARIO OBSERVACIÓN */}
 
-                {productoEditando === item.nombre &&
+                {productoEditando ===
+                  item.nombre &&
                   !pedidoEnviado && (
+
                     <div className="pedido-observacion-formulario">
 
                       <label>
@@ -364,16 +432,12 @@ function Pedido({
                     </div>
                   )}
 
-                {/* SUBTOTAL DEL PRODUCTO */}
-
                 <div className="pedido-item-subtotal">
-
                   Subtotal: ${" "}
-
                   {(
-                    item.precio * item.cantidad
+                    item.precio *
+                    item.cantidad
                   ).toFixed(2)}
-
                 </div>
 
               </div>
@@ -383,34 +447,273 @@ function Pedido({
         </div>
       )}
 
-      {/* ===========================================
-          RESUMEN DEL PEDIDO
-      ============================================ */}
+      {/* ==================================================
+          NUEVO PEDIDO ADICIONAL
+      ================================================== */}
+
+      {pedidoEnviado &&
+        pedidoAdicional.length > 0 && (
+
+          <div className="pedido-adicional-panel">
+
+            <div className="pedido-adicional-encabezado">
+
+              <div>
+                <span className="pedido-adicional-etiqueta">
+                  ➕ ADICIONAL
+                </span>
+
+                <h3>
+                  Productos adicionales
+                </h3>
+
+                <p>
+                  Estos productos todavía no han
+                  sido enviados a Despacho.
+                </p>
+              </div>
+
+            </div>
+
+            <div className="pedido-adicional-lista">
+
+              {pedidoAdicional.map((item) => (
+
+                <div
+                  className="pedido-adicional-item"
+                  key={item.nombre}
+                >
+
+                  <div className="pedido-item-datos">
+
+                    <span className="pedido-item-icono">
+                      {item.icono}
+                    </span>
+
+                    <div>
+                      <strong>
+                        {item.nombre}
+                      </strong>
+
+                      <small>
+                        $ {Number(
+                          item.precio
+                        ).toFixed(2)}
+                      </small>
+                    </div>
+
+                  </div>
+
+                  {/* BOTONES DEL ADICIONAL */}
+
+                  <div className="pedido-item-acciones">
+
+                    <button
+                      className="btn-cantidad"
+                      onClick={() =>
+                        disminuirAdicional(
+                          item.nombre
+                        )
+                      }
+                    >
+                      −
+                    </button>
+
+                    <span className="cantidad">
+                      {item.cantidad}
+                    </span>
+
+                    <button
+                      className="btn-cantidad"
+                      onClick={() =>
+                        aumentarAdicional(
+                          item.nombre
+                        )
+                      }
+                    >
+                      +
+                    </button>
+
+                    <button
+                      className="btn-observacion"
+                      onClick={() =>
+                        abrirObservacionAdicional(
+                          item
+                        )
+                      }
+                    >
+                      📝
+                    </button>
+
+                    <button
+                      className="btn-basura"
+                      onClick={() =>
+                        eliminarAdicional(
+                          item.nombre
+                        )
+                      }
+                    >
+                      🗑️
+                    </button>
+
+                  </div>
+
+                  {/* OBSERVACIÓN ADICIONAL */}
+
+                  {item.observacion && (
+                    <div className="pedido-observacion-guardada">
+
+                      <span>📝</span>
+
+                      <p>
+                        {item.observacion}
+                      </p>
+
+                      <button
+                        onClick={() =>
+                          abrirObservacionAdicional(
+                            item
+                          )
+                        }
+                      >
+                        Editar
+                      </button>
+
+                    </div>
+                  )}
+
+                  {/* FORMULARIO ADICIONAL */}
+
+                  {adicionalEditando ===
+                    item.nombre && (
+
+                      <div className="pedido-observacion-formulario">
+
+                        <label>
+                          Observación para adicional{" "}
+                          {item.nombre}
+                        </label>
+
+                        <textarea
+                          value={
+                            textoObservacionAdicional
+                          }
+                          onChange={(event) =>
+                            setTextoObservacionAdicional(
+                              event.target.value
+                            )
+                          }
+                          placeholder="Ejemplo: sin cebolla, sin tomate..."
+                          maxLength={120}
+                          autoFocus
+                        />
+
+                        <div className="pedido-observacion-contador">
+                          {
+                            textoObservacionAdicional.length
+                          }
+                          /120
+                        </div>
+
+                        <div className="pedido-observacion-botones">
+
+                          <button
+                            className="btn-cancelar-observacion"
+                            onClick={
+                              cancelarObservacionAdicional
+                            }
+                          >
+                            Cancelar
+                          </button>
+
+                          <button
+                            className="btn-guardar-observacion"
+                            onClick={() =>
+                              guardarObservacionAdicional(
+                                item.nombre
+                              )
+                            }
+                          >
+                            Guardar
+                          </button>
+
+                        </div>
+
+                      </div>
+                    )}
+
+                  <div className="pedido-item-subtotal">
+                    Subtotal: ${" "}
+                    {(
+                      item.precio *
+                      item.cantidad
+                    ).toFixed(2)}
+                  </div>
+
+                </div>
+              ))}
+
+            </div>
+
+            {/* TOTAL ADICIONAL */}
+
+            <div className="pedido-adicional-total">
+
+              <span>
+                Total adicional
+              </span>
+
+              <strong>
+                $ {totalAdicional.toFixed(2)}
+              </strong>
+
+            </div>
+
+            <button
+              className="btn-enviar-adicional"
+              onClick={enviarAdicional}
+            >
+              📤 Enviar adicional a Despacho
+            </button>
+
+          </div>
+        )}
+
+      {/* ==================================================
+          RESUMEN
+      ================================================== */}
 
       <div className="pedido-resumen">
 
         <div className="pedido-total">
 
-          <span>Total</span>
+          <span>
+            {pedidoAdicional.length > 0
+              ? "Total acumulado"
+              : "Total"}
+          </span>
 
           <strong>
-            $ {total.toFixed(2)}
+            $ {totalGeneral.toFixed(2)}
           </strong>
 
         </div>
 
-        <button
-          className="btn-enviar"
-          onClick={enviarPedido}
-          disabled={
-            pedido.length === 0 ||
-            pedidoEnviado
-          }
-        >
-          {pedidoEnviado
-            ? "✅ Pedido enviado"
-            : "📤 Enviar a Despacho"}
-        </button>
+        {/* ENVÍO DEL PEDIDO ORIGINAL */}
+
+        {!pedidoEnviado && (
+          <button
+            className="btn-enviar"
+            onClick={enviarPedido}
+            disabled={
+              pedido.length === 0
+            }
+          >
+            📤 Enviar a Despacho
+          </button>
+        )}
+
+        {/* ESTADO DEL PEDIDO */}
 
         {pedidoEnviado && (
           <p className="pedido-confirmado">
@@ -422,15 +725,40 @@ function Pedido({
               "👨‍🍳 Despacho está preparando el pedido"}
 
             {estadoPedido === "listo" &&
-              "🔔 El pedido está listo para retirar"}
+              "🔔 Productos listos para retirar"}
 
           </p>
         )}
 
+        {/* TODO ENTREGADO */}
+
+        {todosRetirados && (
+          <div className="pedido-todo-entregado">
+            ✅ Todos los productos fueron
+            entregados a la mesa.
+          </div>
+        )}
+
+        {/* AVISO DE ADICIONAL PENDIENTE */}
+
+        {pedidoAdicional.length > 0 && (
+          <div className="pedido-adicional-aviso">
+            ⚠️ Tiene productos adicionales
+            pendientes de enviar.
+          </div>
+        )}
+
+        {/* SOLICITAR CUENTA */}
+
         <button
           className="btn-caja"
           onClick={irCaja}
-          disabled={pedido.length === 0}
+          disabled={!todosRetirados}
+          title={
+            todosRetirados
+              ? "Solicitar cuenta"
+              : "Primero deben entregarse todos los productos"
+          }
         >
           💳 Solicitar Cuenta
         </button>

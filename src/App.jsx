@@ -18,6 +18,7 @@ function App() {
   const [mesa, setMesa] = useState(null);
 
   const [pedido, setPedido] = useState([]);
+  const [pedidoAdicional, setPedidoAdicional] = useState([]);
   const [pedidoEnviado, setPedidoEnviado] = useState(false);
 
   const [pantallaCocina, setPantallaCocina] = useState(false);
@@ -145,15 +146,16 @@ function App() {
 
   /* AGREGA UN PRODUCTO AL PEDIDO */
   const agregarPedido = (producto) => {
-    setPedido((prevPedido) => {
+
+  /* SI EL PEDIDO YA FUE ENVIADO,
+     EL PRODUCTO PASA A ADICIONALES */
+  if (pedidoEnviado) {
+
+    setPedidoAdicional((prevPedido) => {
       const existe = prevPedido.find(
         (item) => item.nombre === producto.nombre
       );
 
-      /*
-        Si el producto ya existe,
-        aumenta su cantidad.
-      */
       if (existe) {
         return prevPedido.map((item) =>
           item.nombre === producto.nombre
@@ -165,10 +167,6 @@ function App() {
         );
       }
 
-      /*
-        Si el producto todavía no existe,
-        lo agrega con cantidad 1 y observación vacía.
-      */
       return [
         ...prevPedido,
         {
@@ -178,8 +176,37 @@ function App() {
         }
       ];
     });
-  };
 
+    return;
+  }
+
+  /* PEDIDO ORIGINAL */
+  setPedido((prevPedido) => {
+    const existe = prevPedido.find(
+      (item) => item.nombre === producto.nombre
+    );
+
+    if (existe) {
+      return prevPedido.map((item) =>
+        item.nombre === producto.nombre
+          ? {
+              ...item,
+              cantidad: item.cantidad + 1
+            }
+          : item
+      );
+    }
+
+    return [
+      ...prevPedido,
+      {
+        ...producto,
+        cantidad: 1,
+        observacion: ""
+      }
+    ];
+  });
+};
   /* DISMINUYE UNA UNIDAD */
   const eliminarItem = (nombre) => {
     setPedido((prevPedido) =>
@@ -209,6 +236,36 @@ function App() {
       )
     );
   };
+/*PEDIDOADCIONAL*/
+const aumentarAdicional = (nombre) => {
+  setPedidoAdicional((prevPedido) =>
+    prevPedido.map((item) =>
+      item.nombre === nombre
+        ? { ...item, cantidad: item.cantidad + 1 }
+        : item
+    )
+  );
+};
+
+const disminuirAdicional = (nombre) => {
+  setPedidoAdicional((prevPedido) =>
+    prevPedido
+      .map((item) =>
+        item.nombre === nombre
+          ? { ...item, cantidad: item.cantidad - 1 }
+          : item
+      )
+      .filter((item) => item.cantidad > 0)
+  );
+};
+
+const eliminarAdicional = (nombre) => {
+  setPedidoAdicional((prevPedido) =>
+    prevPedido.filter(
+      (item) => item.nombre !== nombre
+    )
+  );
+};
 
   /* ELIMINA COMPLETAMENTE UN PRODUCTO */
   const eliminarTodo = (nombre) => {
@@ -249,7 +306,78 @@ function App() {
       )
     );
   };
+/* =========================================
+   ENVIAR PEDIDO ADICIONAL A DESPACHO
+========================================= */
+const enviarAdicional = () => {
+  if (pedidoAdicional.length === 0) {
+    window.alert("No hay productos adicionales.");
+    return;
+  }
 
+  const confirmar = window.confirm(
+    "¿Desea enviar los productos adicionales a Despacho?"
+  );
+
+  if (!confirmar) {
+    return;
+  }
+
+  /*
+    A cada adicional le damos una clave única.
+    Así puede existir una Hamburguesa original
+    y otra Hamburguesa adicional sin mezclar estados.
+  */
+  const adicionalesConClave = pedidoAdicional.map(
+    (item, index) => ({
+      ...item,
+      esAdicional: true,
+      estadoKey: `${item.nombre}-adicional-${Date.now()}-${index}`
+    })
+  );
+
+  /* AGREGA LOS ADICIONALES AL PEDIDO GENERAL */
+  setPedido((prevPedido) => [
+    ...prevPedido,
+    ...adicionalesConClave
+  ]);
+
+  /* LOS NUEVOS PRODUCTOS COMIENZAN PENDIENTES */
+  setEstadoProductos((prevEstados) => {
+    const nuevosEstados = { ...prevEstados };
+
+    adicionalesConClave.forEach((item) => {
+      nuevosEstados[item.estadoKey] = "pendiente";
+    });
+
+    return nuevosEstados;
+  });
+
+  setPedidoAdicional([]);
+
+  /*
+  El pedido ya estaba trabajando.
+  El adicional no debe reiniciar los estados anteriores.
+*/
+setEstadoPedido("preparando");
+setPantallaCocina(true);
+};
+/* OBSERVACIÓN DE PRODUCTO ADICIONAL */
+const actualizarObservacionAdicional = (
+  nombre,
+  observacion
+) => {
+  setPedidoAdicional((prevPedido) =>
+    prevPedido.map((item) =>
+      item.nombre === nombre
+        ? {
+            ...item,
+            observacion
+          }
+        : item
+    )
+  );
+};
   /* ==================================================
      ENVÍO DEL PEDIDO A DESPACHO
   ================================================== */
@@ -295,6 +423,17 @@ function App() {
     */
     setPantallaCocina(true);
   };
+
+/* ==================================================
+   EL MESERO ENTREGA UN PRODUCTO A LA MESA
+================================================== */
+
+const retirarProducto = (nombreProducto) => {
+  setEstadoProductos((prev) => ({
+    ...prev,
+    [nombreProducto]: "retirado"
+  }));
+};
 
   /* ==================================================
      CONTROL DE CAJA
@@ -348,6 +487,7 @@ function App() {
         estadoProductos={estadoProductos}
         setEstadoProductos={setEstadoProductos}
         cerrarSesion={cerrarSesion}
+        volverMesero={() => setPantallaCocina(false)}
       />
     );
   }
@@ -394,6 +534,7 @@ function App() {
         estadoProductos={estadoProductos}
         setEstadoProductos={setEstadoProductos}
         cerrarSesion={cerrarSesion}
+        volverMesero={() => setPantallaCocina(false)}
       />
     );
   }
@@ -430,21 +571,33 @@ function App() {
         />
 
         <Pedido
-          pedido={pedido}
-          aumentarItem={aumentarItem}
-          eliminarItem={eliminarItem}
-          eliminarTodo={eliminarTodo}
-          enviarPedido={enviarPedido}
-          pedidoEnviado={pedidoEnviado}
-          actualizarObservacion={
-            actualizarObservacion
-          }
-          estadoPedido={estadoPedido}
-          estadoProductos={estadoProductos}
-          irCaja={() =>
-            setPantallaCaja(true)
-          }
-        />
+  pedido={pedido}
+  pedidoAdicional={pedidoAdicional}
+
+  aumentarItem={aumentarItem}
+  eliminarItem={eliminarItem}
+  eliminarTodo={eliminarTodo}
+
+  aumentarAdicional={aumentarAdicional}
+  disminuirAdicional={disminuirAdicional}
+  eliminarAdicional={eliminarAdicional}
+  enviarAdicional={enviarAdicional}
+
+  actualizarObservacion={actualizarObservacion}
+  actualizarObservacionAdicional={
+    actualizarObservacionAdicional
+  }
+
+  enviarPedido={enviarPedido}
+  pedidoEnviado={pedidoEnviado}
+
+  estadoPedido={estadoPedido}
+  estadoProductos={estadoProductos}
+
+  retirarProducto={retirarProducto}
+
+  irCaja={() => setPantallaCaja(true)}
+/>
 
       </div>
     </AppLayout>

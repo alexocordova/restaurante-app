@@ -1996,3 +1996,183 @@ li {
     font-size: 11px;
   }
 }
+
+/* ==================================================
+   ENTREGA DEL PRODUCTO AL MESERO
+================================================== */
+
+.btn-retirar-producto {
+  width: auto;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+
+  background-color: rgba(46, 204, 113, 0.12);
+  color: #5edc8a;
+
+  border: 1px solid rgba(46, 204, 113, 0.4);
+  border-radius: 8px;
+
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.btn-retirar-producto:hover {
+  background-color: #5edc8a;
+  color: #101010;
+}
+
+/* TODOS LOS PRODUCTOS ENTREGADOS */
+
+.pedido-todo-entregado {
+  margin: 15px 0;
+  padding: 12px;
+
+  color: #5edc8a;
+  background-color: rgba(46, 204, 113, 0.1);
+
+  border: 1px solid rgba(46, 204, 113, 0.3);
+  border-radius: 9px;
+
+  font-size: 13px;
+  font-weight: bold;
+}
+/* BOTÓN TEMPORAL PARA PROBAR DESPACHO → MESERO */
+
+.despacho-volver-mesero {
+  width: 100%;
+  padding: 12px 15px;
+  margin-top: 15px;
+
+  background: rgba(201, 162, 39, 0.12);
+  color: #e4c65a;
+
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 9px;
+
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.despacho-volver-mesero:hover {
+  background: #c9a227;
+  color: #0b0b0b;
+}
+/* ==================================================
+   PEDIDOS ADICIONALES
+================================================== */
+
+.pedido-adicional-panel {
+  margin-top: 22px;
+  padding: 18px;
+  background: rgba(201, 162, 39, 0.06);
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 14px;
+}
+
+.pedido-adicional-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.pedido-adicional-encabezado h3 {
+  margin: 5px 0;
+  color: #ffffff;
+}
+
+.pedido-adicional-encabezado p {
+  margin: 0;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.pedido-adicional-etiqueta,
+.etiqueta-adicional {
+  color: #e4c65a;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pedido-adicional-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pedido-adicional-item {
+  padding: 14px;
+  background: #171717;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 10px;
+}
+
+.pedido-adicional-total {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(201, 162, 39, 0.25);
+}
+
+.pedido-adicional-total strong {
+  color: #e4c65a;
+}
+
+.btn-enviar-adicional {
+  width: 100%;
+  justify-content: center;
+  margin-top: 15px;
+  padding: 12px;
+  background: #c9a227;
+  color: #111;
+  border: none;
+  border-radius: 9px;
+  font-weight: 800;
+}
+
+.btn-enviar-adicional:hover {
+  background: #e4c65a;
+}
+
+.pedido-adicional-aviso {
+  margin: 10px 0;
+  padding: 10px;
+  color: #f2c96d;
+  background: rgba(201, 162, 39, 0.08);
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 8px;
+  font-size: 12px;
+}
+/* INICIAR PRODUCTO PENDIENTE */
+.btn-producto-iniciar {
+  width: auto;
+  margin: 0;
+  padding: 9px 12px;
+
+  color: #70a7ff;
+  background-color: rgba(70, 130, 255, 0.1);
+
+  border: 1px solid rgba(70, 130, 255, 0.35);
+  border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.btn-producto-iniciar:hover {
+  color: #0b0b0b;
+  background-color: #70a7ff;
+}
+
+/* PRODUCTO YA ENTREGADO */
+.producto-retirado {
+  padding: 7px 10px;
+
+  color: #72a8ff;
+  background-color: rgba(52, 152, 219, 0.1);
+
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+}

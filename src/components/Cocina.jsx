@@ -7,7 +7,8 @@ function Cocina({
   setEstadoPedido,
   estadoProductos,
   setEstadoProductos,
-  cerrarSesion
+  cerrarSesion,
+  volverMesero
 }) {
   /* ==================================================
      INFORMACIÓN GENERAL DEL PEDIDO
@@ -123,11 +124,18 @@ function Cocina({
     setEstadoPedido
   ]);
 
-  /* Cuenta cuántos productos están listos */
-  const productosListos = pedido.filter(
-    (item) =>
-      estadoProductos[item.nombre] === "listo"
-  ).length;
+  const productosListos = pedido.filter((item) => {
+  const clave =
+    item.estadoKey || item.nombre;
+
+  const estado =
+    estadoProductos[clave];
+
+  return (
+    estado === "listo" ||
+    estado === "retirado"
+  );
+}).length;
 
   /* Calcula el porcentaje de avance */
   const porcentajeAvance =
@@ -189,26 +197,36 @@ function Cocina({
 
         </nav>
 
-        <div className="despacho-usuario">
+       <div className="despacho-usuario">
 
-          <div className="despacho-avatar">
-            AO
-          </div>
+  <div className="despacho-avatar">
+    AO
+  </div>
 
-          <div>
-            <strong>Alex Oña</strong>
-            <span>Despachador</span>
-          </div>
+  <div>
+    <strong>Alex Oña</strong>
+    <span>Despachador</span>
+  </div>
 
-        </div>
+</div>
 
-        <button
-          className="despacho-cerrar"
-          onClick={cerrarSesion}
-        >
-          🚪 Cerrar sesión
-        </button>
+{/* BOTÓN TEMPORAL PARA REGRESAR AL MESERO */}
+{volverMesero && (
+  <button
+    className="despacho-volver-mesero"
+    onClick={volverMesero}
+  >
+    ← Volver a Mesero
+  </button>
+)}
 
+{/* CERRAR SESIÓN */}
+<button
+  className="despacho-cerrar"
+  onClick={cerrarSesion}
+>
+  🚪 Cerrar sesión
+</button>
       </aside>
 
       {/* =============================================
@@ -430,37 +448,42 @@ function Cocina({
 
                     {/* ACCIONES DEL PRODUCTO */}
 
-                    <div className="despacho-producto-accion">
+                   <div className="despacho-producto-accion">
 
-                      {estadoPedido === "nuevo" && (
-                        <span className="producto-espera">
-                          Esperando inicio
-                        </span>
-                      )}
+  {/* PRODUCTO PENDIENTE */}
+  {estadoProducto === "pendiente" && (
+    <span className="producto-espera">
+      ⏳ Esperando preparación
+    </span>
+  )}
 
-                      {estadoPedido ===
-                        "preparando" &&
-                        estadoProducto !== "listo" && (
-                          <button
-                            className="btn-producto-listo"
-                            onClick={() =>
-                              marcarProductoListo(
-                                item.nombre
-                              )
-                            }
-                          >
-                            ✅ Marcar listo
-                          </button>
-                        )}
+  {/* PRODUCTO EN PREPARACIÓN */}
+  {estadoProducto === "preparando" && (
+    <button
+      className="btn-producto-listo"
+      onClick={() =>
+        marcarProductoListo(claveEstado)
+      }
+    >
+      ✅ Marcar listo
+    </button>
+  )}
 
-                      {estadoProducto === "listo" && (
-                        <span className="producto-terminado">
-                          Terminado
-                        </span>
-                      )}
+  {/* PRODUCTO LISTO */}
+  {estadoProducto === "listo" && (
+    <span className="producto-terminado">
+      ✅ Listo para retirar
+    </span>
+  )}
 
-                    </div>
+  {/* PRODUCTO YA ENTREGADO */}
+  {estadoProducto === "retirado" && (
+    <span className="producto-retirado">
+      🛎️ Entregado
+    </span>
+  )}
 
+</div>
                   </div>
                 );
               })}
