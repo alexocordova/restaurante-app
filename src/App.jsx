@@ -46,6 +46,13 @@ function App() {
   const [estadoProductos, setEstadoProductos] = useState({});
 
   /* ==================================================
+   HISTORIAL DE VENTAS Y COMPROBANTES
+================================================== */
+
+const [ventas, setVentas] = useState([]);
+const [ultimaVenta, setUltimaVenta] = useState(null);
+
+  /* ==================================================
      PRODUCTOS TEMPORALES
   ================================================== */
 
@@ -439,30 +446,95 @@ const retirarProducto = (nombreProducto) => {
      CONTROL DE CAJA
   ================================================== */
 
-  const cobrarPedido = () => {
-    const confirmar = window.confirm(
-      "¿Desea cobrar este pedido?"
-    );
+  const cobrarPedido = (datosPago) => {
 
-    if (!confirmar) {
-      return;
-    }
+  const ahora = new Date();
 
-    window.alert(
-      "Pago registrado. Mesa liberada."
-    );
+  const numeroComprobante = String(
+    ventas.length + 1
+  ).padStart(4, "0");
 
-    setPedido([]);
-    setMesa(null);
+  const nuevaVenta = {
+    id: Date.now(),
 
-    setPantallaCaja(false);
-    setPantallaCocina(false);
+    numeroComprobante,
 
-    setPedidoEnviado(false);
-    setEstadoPedido("nuevo");
-    setEstadoProductos({});
+    fecha: ahora.toLocaleDateString("es-EC"),
+
+    hora: ahora.toLocaleTimeString("es-EC", {
+      hour: "2-digit",
+      minute: "2-digit"
+    }),
+
+    mesa,
+
+    cajero: "Alex Oña",
+
+    productos: pedido.map((item) => ({
+      ...item
+    })),
+
+    total: Number(datosPago.total),
+
+    metodoPago: datosPago.metodoPago,
+
+    efectivoRecibido:
+      datosPago.efectivoRecibido,
+
+    cambio: datosPago.cambio,
+
+    referencia: datosPago.referencia,
+
+    estado: "Pagado"
   };
 
+  setVentas((ventasAnteriores) => [
+    ...ventasAnteriores,
+    nuevaVenta
+  ]);
+  setUltimaVenta(nuevaVenta);
+
+  /*window.alert(
+    `Pago registrado correctamente.\n\n` +
+    `Comprobante #${numeroComprobante}\n` +
+    `Mesa ${mesa}\n` +
+    `Total: $${Number(datosPago.total).toFixed(2)}\n\n` +
+    `Mesa liberada.`
+  );
+
+  setPedido([]);
+  setPedidoAdicional([]);
+  setMesa(null);
+
+  setPantallaCaja(false);
+  setPantallaCocina(false);
+
+  setPedidoEnviado(false);
+  setEstadoPedido("nuevo");
+  setEstadoProductos({});*/
+};
+
+/* ==================================================
+   FINALIZAR COBRO Y LIBERAR MESA
+================================================== */
+
+const finalizarCobro = () => {
+
+  setUltimaVenta(null);
+
+  setPedido([]);
+  setPedidoAdicional([]);
+
+  setMesa(null);
+
+  setPantallaCaja(false);
+  setPantallaCocina(false);
+
+  setPedidoEnviado(false);
+
+  setEstadoPedido("nuevo");
+  setEstadoProductos({});
+};
   /* ==================================================
      CONTROL DE PANTALLAS SEGÚN EL ROL
   ================================================== */
@@ -494,15 +566,19 @@ const retirarProducto = (nombreProducto) => {
 
   /* ROL CAJA */
   if (rol === "caja") {
-    return (
-      <Caja
-        mesa={mesa}
-        pedido={pedido}
-        cobrarPedido={cobrarPedido}
-        cerrarSesion={cerrarSesion}
-      />
-    );
-  }
+  return (
+    <Caja
+      mesa={mesa}
+      pedido={pedido}
+      ventas={ventas}
+      cobrarPedido={cobrarPedido}
+      cerrarSesion={cerrarSesion}
+      ultimaVenta={ultimaVenta}
+limpiarUltimaVenta={() => setUltimaVenta(null)}
+finalizarCobro={finalizarCobro}
+    />
+  );
+}
 
   /* SELECCIÓN DE MESA DEL MESERO */
   if (rol === "mesero" && !mesa) {
@@ -541,15 +617,19 @@ const retirarProducto = (nombreProducto) => {
 
   /* PANTALLA DE CAJA TEMPORAL */
   if (pantallaCaja) {
-    return (
-      <Caja
-        mesa={mesa}
-        pedido={pedido}
-        cobrarPedido={cobrarPedido}
-        cerrarSesion={cerrarSesion}
-      />
-    );
-  }
+  return (
+    <Caja
+      mesa={mesa}
+      pedido={pedido}
+      ventas={ventas}
+      cobrarPedido={cobrarPedido}
+      cerrarSesion={cerrarSesion}
+      ultimaVenta={ultimaVenta}
+limpiarUltimaVenta={() => setUltimaVenta(null)}
+finalizarCobro={finalizarCobro}
+    />
+  );
+}
 
   /* ==================================================
      PANTALLA PRINCIPAL DEL MESERO
