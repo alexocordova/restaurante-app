@@ -1,33 +1,233 @@
-function SeleccionMesa({seleccionarMesa,cerrarSesion }) {
-  return (
-    <div className="container">
-      <div className="barra-superiorM">
-  <span className="usuario">
-    👤 Alex Oña </span>
-  <div className="barra-botones">
-     <button
-     className="btn-salir"
-     onClick={cerrarSesion}
-    >
-      🚪 Cerrar Sesión
-    </button>
-  </div>
-</div>
-      <h1>🍽️ Seleccionar Mesa</h1>
-      <h3>Seleccione una mesa</h3>
+function SeleccionMesa({
+  seleccionarMesa,
+  cerrarSesion,
+  estadoMesas = {}
+}) {
 
-      <div className="menu-grid">
-        <button onClick={() => seleccionarMesa(1)}>Mesa 1</button>
-        <button onClick={() => seleccionarMesa(2)}>Mesa 2</button>
-        <button onClick={() => seleccionarMesa(3)}>Mesa 3</button>
-        <button onClick={() => seleccionarMesa(4)}>Mesa 4</button>
-        <button onClick={() => seleccionarMesa(5)}>Mesa 5</button>
-        <button onClick={() => seleccionarMesa(6)}>Mesa 6</button>
-        <button onClick={() => seleccionarMesa(7)}>Mesa 7</button>
-        <button onClick={() => seleccionarMesa(8)}>Mesa 8</button>
-        <button onClick={() => seleccionarMesa(9)}>Mesa 9</button>
+  const mesas = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+
+  /* ==================================================
+     INFORMACIÓN VISUAL DEL ESTADO
+  ================================================== */
+
+  const obtenerDatosEstado = (numeroMesa) => {
+
+    const estado =
+      estadoMesas[numeroMesa] || "disponible";
+
+
+    if (estado === "ocupada") {
+      return {
+        texto: "Ocupada",
+        icono: "🔴",
+        clase: "mesa-ocupada"
+      };
+    }
+
+
+    if (estado === "cuenta") {
+      return {
+        texto: "Cuenta solicitada",
+        icono: "🟡",
+        clase: "mesa-cuenta"
+      };
+    }
+
+
+    return {
+      texto: "Disponible",
+      icono: "🟢",
+      clase: "mesa-disponible"
+    };
+  };
+
+
+  /* ==================================================
+     SELECCIONAR MESA
+  ================================================== */
+
+ const manejarSeleccion = (numeroMesa) => {
+
+  const estado =
+    estadoMesas[numeroMesa] || "disponible";
+
+
+  /* =========================================
+     MESA OCUPADA
+     Permite continuar con pedido adicional
+  ========================================= */
+
+  if (estado === "ocupada") {
+
+    const continuar = window.confirm(
+      `La Mesa ${numeroMesa} tiene un pedido activo.\n\n` +
+      `¿Desea continuar con un pedido adicional?`
+    );
+
+    if (!continuar) {
+      return;
+    }
+
+    seleccionarMesa(numeroMesa);
+
+    return;
+  }
+
+
+  /* =========================================
+     MESA CON CUENTA SOLICITADA
+  ========================================= */
+
+  if (estado === "cuenta") {
+
+    window.alert(
+      `La Mesa ${numeroMesa} ya solicitó la cuenta y está pendiente de cobro.`
+    );
+
+    return;
+  }
+
+
+  /* =========================================
+     MESA DISPONIBLE
+  ========================================= */
+
+  seleccionarMesa(numeroMesa);
+};
+
+  return (
+
+    <div className="container">
+
+
+      {/* ==================================================
+          BARRA SUPERIOR
+      ================================================== */}
+
+      <div className="barra-superiorM">
+
+        <span className="usuario">
+          👤 Alex Oña
+        </span>
+
+
+        <div className="barra-botones">
+
+          <button
+            className="btn-salir"
+            onClick={cerrarSesion}
+          >
+            🚪 Cerrar Sesión
+          </button>
+
+        </div>
+
       </div>
+
+
+      {/* ==================================================
+          ENCABEZADO
+      ================================================== */}
+
+      <div className="mesas-encabezado">
+
+        <div>
+
+          <span className="mesas-etiqueta">
+            CONTROL DEL SALÓN
+          </span>
+
+          <h1>
+            🍽️ Seleccionar Mesa
+          </h1>
+
+          <p>
+            Seleccione una mesa disponible para
+            registrar un nuevo pedido.
+          </p>
+
+        </div>
+
+
+        {/* LEYENDA */}
+
+        <div className="mesas-leyenda">
+
+          <span>
+            🟢 Disponible
+          </span>
+
+          <span>
+            🔴 Ocupada
+          </span>
+
+          <span>
+            🟡 Cuenta solicitada
+          </span>
+
+        </div>
+
+      </div>
+
+
+      {/* ==================================================
+          MESAS
+      ================================================== */}
+
+      <div className="menu-grid mesas-grid">
+
+        {mesas.map((numeroMesa) => {
+
+          const datos =
+            obtenerDatosEstado(numeroMesa);
+
+
+          return (
+
+            <button
+              key={numeroMesa}
+              className={`mesa-card ${datos.clase}`}
+              onClick={() =>
+                manejarSeleccion(numeroMesa)
+              }
+            >
+
+              <div className="mesa-card-numero">
+
+                <span>
+                  Mesa
+                </span>
+
+                <strong>
+                  {numeroMesa}
+                </strong>
+
+              </div>
+
+
+              <div className="mesa-card-estado">
+
+                <span>
+                  {datos.icono}
+                </span>
+
+                <strong>
+                  {datos.texto}
+                </strong>
+
+              </div>
+
+            </button>
+
+          );
+
+        })}
+
+      </div>
+
     </div>
+
   );
 }
 

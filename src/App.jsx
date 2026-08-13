@@ -17,6 +17,23 @@ function App() {
   const [rol, setRol] = useState("");
   const [mesa, setMesa] = useState(null);
 
+  /* ESTADO VISUAL DE LAS MESAS */
+const [estadoMesas, setEstadoMesas] = useState({
+  1: "disponible",
+  2: "disponible",
+  3: "disponible",
+  4: "disponible",
+  5: "disponible",
+  6: "disponible",
+  7: "disponible",
+  8: "disponible",
+  9: "disponible"
+});
+
+/*GUARDA EL PEDIDO Y ESTADOS DE CADA MESA*/
+const [datosMesas, setDatosMesas] = useState({});
+
+
   const [pedido, setPedido] = useState([]);
   const [pedidoAdicional, setPedidoAdicional] = useState([]);
   const [pedidoEnviado, setPedidoEnviado] = useState(false);
@@ -140,12 +157,116 @@ const [ultimaVenta, setUltimaVenta] = useState(null);
   ================================================== */
 
   const seleccionarMesa = (numeroMesa) => {
-    setMesa(numeroMesa);
-  };
 
-  const cambiarMesa = () => {
-    setMesa(null);
-  };
+  const datosGuardados =
+    datosMesas[numeroMesa];
+
+  setMesa(numeroMesa);
+
+  /*
+    Cada vez que entramos a una mesa,
+    volvemos primero a la pantalla del mesero.
+  */
+  setPantallaCocina(false);
+  setPantallaCaja(false);
+
+
+  /* =========================================
+     SI LA MESA YA TENÍA PEDIDO
+  ========================================= */
+
+  if (datosGuardados) {
+
+    setPedido(
+      datosGuardados.pedido || []
+    );
+
+    setPedidoAdicional(
+      datosGuardados.pedidoAdicional || []
+    );
+
+    setPedidoEnviado(
+      datosGuardados.pedidoEnviado || false
+    );
+
+    setEstadoPedido(
+      datosGuardados.estadoPedido || "nuevo"
+    );
+
+    setEstadoProductos(
+      datosGuardados.estadoProductos || {}
+    );
+
+    return;
+  }
+
+
+  /* =========================================
+     MESA NUEVA / DISPONIBLE
+  ========================================= */
+
+  setPedido([]);
+
+  setPedidoAdicional([]);
+
+  setPedidoEnviado(false);
+
+  setEstadoPedido("nuevo");
+
+  setEstadoProductos({});
+
+};
+
+ const cambiarMesa = () => {
+
+  /*
+    Antes de salir de la mesa actual,
+    guardamos TODO su pedido.
+  */
+
+  if (mesa !== null) {
+
+    setDatosMesas((prev) => ({
+
+      ...prev,
+
+      [mesa]: {
+
+        pedido: pedido.map(
+          (item) => ({ ...item })
+        ),
+
+        pedidoAdicional:
+          pedidoAdicional.map(
+            (item) => ({ ...item })
+          ),
+
+        pedidoEnviado,
+
+        estadoPedido,
+
+        estadoProductos: {
+          ...estadoProductos
+        }
+
+      }
+
+    }));
+
+  }
+
+
+  /*
+    Regresamos al salón.
+  */
+
+  setPantallaCocina(false);
+
+  setPantallaCaja(false);
+
+  setMesa(null);
+
+};
 
   /* ==================================================
      CONTROL DE PRODUCTOS DEL PEDIDO
@@ -420,6 +541,12 @@ const actualizarObservacionAdicional = (
     setEstadoPedido("nuevo");
     setPedidoEnviado(true);
 
+    /* LA MESA PASA A OCUPADA */
+setEstadoMesas((prev) => ({
+  ...prev,
+  [mesa]: "ocupada"
+}));
+
     /*
       Por ahora abrimos Despacho para poder probar
       todo desde el mismo computador.
@@ -525,6 +652,25 @@ const finalizarCobro = () => {
   setPedido([]);
   setPedidoAdicional([]);
 
+  /* LA MESA VUELVE A ESTAR DISPONIBLE */
+  setEstadoMesas((prev) => ({
+    ...prev,
+    [mesa]: "disponible"
+  }));
+
+  /* ELIMINA LOS DATOS GUARDADOS DE LA MESA COBRADA */
+  setDatosMesas((prev) => {
+
+    const nuevosDatos = {
+      ...prev
+    };
+
+    delete nuevosDatos[mesa];
+
+    return nuevosDatos;
+
+  });
+
   setMesa(null);
 
   setPantallaCaja(false);
@@ -589,6 +735,7 @@ finalizarCobro={finalizarCobro}
         <SeleccionMesa
           seleccionarMesa={seleccionarMesa}
           cerrarSesion={cerrarSesion}
+          estadoMesas={estadoMesas}
         />
       </AppLayout>
     );
@@ -676,7 +823,15 @@ finalizarCobro={finalizarCobro}
 
   retirarProducto={retirarProducto}
 
-  irCaja={() => setPantallaCaja(true)}
+  irCaja={() => {
+
+  setEstadoMesas((prev) => ({
+    ...prev,
+    [mesa]: "cuenta"
+  }));
+
+  setPantallaCaja(true);
+}}
 />
 
       </div>
