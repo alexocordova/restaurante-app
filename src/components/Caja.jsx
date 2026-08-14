@@ -31,6 +31,28 @@ function Caja({
   const [comprobanteSeleccionado, setComprobanteSeleccionado] =
     useState(null);
 
+  /* ==================================================
+     DATOS DEL CLIENTE
+  ================================================== */
+
+  const [tipoCliente, setTipoCliente] =
+    useState("consumidor_final");
+
+  const [identificacionCliente, setIdentificacionCliente] =
+    useState("");
+
+  const [nombreCliente, setNombreCliente] =
+    useState("");
+
+  const [direccionCliente, setDireccionCliente] =
+    useState("");
+
+  const [telefonoCliente, setTelefonoCliente] =
+    useState("");
+
+  const [correoCliente, setCorreoCliente] =
+    useState("");
+
 
   /* ==================================================
      CÁLCULOS
@@ -61,6 +83,13 @@ const finalizarPago = () => {
   setReferencia("");
   setProcesando(false);
 
+  setTipoCliente("consumidor_final");
+  setIdentificacionCliente("");
+  setNombreCliente("");
+  setDireccionCliente("");
+  setTelefonoCliente("");
+  setCorreoCliente("");
+
   finalizarCobro();
 };
   /* ==================================================
@@ -85,6 +114,24 @@ const finalizarPago = () => {
       referencia.trim().length < 3
     ) {
       return false;
+    }
+
+    if (tipoCliente === "datos") {
+
+      if (identificacionCliente.trim().length < 5) {
+        return false;
+      }
+
+      if (nombreCliente.trim().length < 3) {
+        return false;
+      }
+
+      if (
+        correoCliente.trim() &&
+        !correoCliente.includes("@")
+      ) {
+        return false;
+      }
     }
 
     return true;
@@ -122,6 +169,33 @@ const finalizarPago = () => {
       return;
     }
 
+    if (tipoCliente === "datos") {
+
+      if (identificacionCliente.trim().length < 5) {
+        alert(
+          "Ingrese la cédula o RUC del cliente."
+        );
+        return;
+      }
+
+      if (nombreCliente.trim().length < 3) {
+        alert(
+          "Ingrese los nombres o razón social del cliente."
+        );
+        return;
+      }
+
+      if (
+        correoCliente.trim() &&
+        !correoCliente.includes("@")
+      ) {
+        alert(
+          "Ingrese un correo electrónico válido."
+        );
+        return;
+      }
+    }
+
     const confirmar = window.confirm(
       `¿Confirmar el cobro de $${total.toFixed(2)} para la Mesa ${mesa}?`
     );
@@ -135,6 +209,25 @@ const finalizarPago = () => {
     cobrarPedido({
       metodoPago,
       total,
+
+      cliente:
+        tipoCliente === "consumidor_final"
+          ? {
+              tipo: "consumidor_final",
+              identificacion: "9999999999999",
+              nombre: "CONSUMIDOR FINAL",
+              direccion: "",
+              telefono: "",
+              correo: ""
+            }
+          : {
+              tipo: "datos",
+              identificacion: identificacionCliente.trim(),
+              nombre: nombreCliente.trim(),
+              direccion: direccionCliente.trim(),
+              telefono: telefonoCliente.trim(),
+              correo: correoCliente.trim()
+            },
 
       efectivoRecibido:
         metodoPago === "efectivo"
@@ -160,188 +253,640 @@ const finalizarPago = () => {
 
   const imprimirComprobante = (venta) => {
 
-    const productosHTML = venta.productos
-      .map(
-        (item) => `
-          <tr>
-            <td>${item.nombre}</td>
-            <td style="text-align:center;">
-              ${item.cantidad}
-            </td>
-            <td style="text-align:right;">
-              $${Number(item.precio).toFixed(2)}
-            </td>
-            <td style="text-align:right;">
-              $${(
-                Number(item.precio) *
-                Number(item.cantidad)
-              ).toFixed(2)}
-            </td>
-          </tr>
-        `
-      )
-      .join("");
+  const ventanaImpresion = window.open(
+    "",
+    "_blank",
+    "width=380,height=750"
+  );
 
-    const ventana = window.open(
-      "",
-      "",
-      "width=600,height=750"
+  if (!ventanaImpresion) {
+    alert("El navegador bloqueó la ventana de impresión.");
+    return;
+  }
+
+
+  /* ==================================================
+     CÁLCULOS DEL TICKET
+     El precio mostrado al cliente YA incluye IVA
+  ================================================== */
+
+  const totalVenta = Number(venta.total) || 0;
+
+  const subtotal15 = totalVenta / 1.15;
+
+  const iva15 =
+    totalVenta - subtotal15;
+
+  const subtotal0 = 0;
+
+  const descuento = 0;
+
+  const numeroFactura =
+    String(venta.numeroComprobante).padStart(
+      9,
+      "0"
     );
 
-    ventana.document.write(`
-      <html>
-        <head>
-          <title>
-            Comprobante ${venta.numeroComprobante}
-          </title>
 
-          <style>
-            body {
-              font-family: Arial, sans-serif;
-              padding: 30px;
-              color: #111;
+  /* ==================================================
+     DATOS DEL CLIENTE
+  ================================================== */
+
+  const cliente =
+    venta.cliente || {
+      tipo: "consumidor_final",
+      nombre: "CONSUMIDOR FINAL"
+    };
+
+
+  const datosClienteHTML =
+    cliente.tipo === "datos"
+      ? `
+          <div>
+            <strong>Cliente:</strong>
+            ${cliente.nombre}
+          </div>
+
+          <div>
+            <strong>Cédula/RUC:</strong>
+            ${cliente.identificacion}
+          </div>
+        `
+      : `
+          <div>
+            <strong>Cliente:</strong>
+            CONSUMIDOR FINAL
+          </div>
+        `;
+
+
+  /* ==================================================
+     PRODUCTOS
+  ================================================== */
+
+  const productosHTML = venta.productos
+    .map((item) => {
+
+      const subtotalProducto =
+        Number(item.precio) *
+        Number(item.cantidad);
+
+      return `
+        <tr>
+
+          <td class="cantidad">
+            ${item.cantidad}
+          </td>
+
+          <td class="descripcion">
+            ${item.nombre}
+
+            ${
+              item.esAdicional
+                ? `<div class="detalle">ADICIONAL</div>`
+                : ""
             }
 
-            h1, h2, p {
-              text-align: center;
-              margin: 5px 0;
+            ${
+              item.observacion
+                ? `<div class="detalle">Obs: ${item.observacion}</div>`
+                : ""
             }
+          </td>
 
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              margin-top: 25px;
-            }
+          <td class="numero">
+            ${Number(item.precio).toFixed(2)}
+          </td>
 
-            th, td {
-              padding: 8px;
-              border-bottom: 1px solid #ccc;
-            }
+          <td class="numero">
+            ${subtotalProducto.toFixed(2)}
+          </td>
 
-            .total {
-              margin-top: 25px;
-              text-align: right;
-              font-size: 22px;
-              font-weight: bold;
-            }
+        </tr>
+      `;
+    })
+    .join("");
 
-            .datos {
-              margin-top: 20px;
-              line-height: 1.7;
-            }
 
-            .gracias {
-              margin-top: 35px;
-              text-align: center;
-            }
-          </style>
-        </head>
+  /* ==================================================
+     FORMA DE PAGO
+  ================================================== */
 
-        <body>
+  const formaPagoHTML =
+    venta.metodoPago === "efectivo"
+      ? `
+          <div class="fila">
+            <span>Forma de pago:</span>
+            <strong>EFECTIVO</strong>
+          </div>
 
-          <h1>LA SANTA</h1>
-          <h2>Comprobante de pago</h2>
+          <div class="fila">
+            <span>Recibido:</span>
+            <span>
+              $${Number(
+                venta.efectivoRecibido || 0
+              ).toFixed(2)}
+            </span>
+          </div>
 
-          <p>
-            Comprobante #${venta.numeroComprobante}
-          </p>
+          <div class="fila">
+            <span>Cambio:</span>
+            <span>
+              $${Number(
+                venta.cambio || 0
+              ).toFixed(2)}
+            </span>
+          </div>
+        `
+      : `
+          <div class="fila">
+            <span>Forma de pago:</span>
+            <strong>TRANSFERENCIA</strong>
+          </div>
 
-          <div class="datos">
-            <strong>Fecha:</strong>
-            ${venta.fecha} ${venta.hora}
-            <br>
+          <div>
+            <strong>Referencia:</strong>
+            ${venta.referencia || "-"}
+          </div>
+        `;
 
+
+  /* ==================================================
+     TICKET
+  ================================================== */
+
+  ventanaImpresion.document.write(`
+
+    <!DOCTYPE html>
+
+    <html>
+
+    <head>
+
+      <meta charset="UTF-8">
+
+      <title>
+        Ticket ${numeroFactura}
+      </title>
+
+
+      <style>
+
+        @page {
+          size: 80mm auto;
+          margin: 3mm;
+        }
+
+
+        * {
+          box-sizing: border-box;
+        }
+
+
+        body {
+
+          width: 72mm;
+
+          margin: 0;
+          padding: 0;
+
+          font-family:
+            "Courier New",
+            monospace;
+
+          font-size: 10px;
+
+          color: #000;
+
+          background: #fff;
+        }
+
+
+        .ticket {
+          width: 100%;
+        }
+
+
+        .centrado {
+          text-align: center;
+        }
+
+
+        .titulo {
+
+          font-size: 14px;
+          font-weight: bold;
+
+          margin-bottom: 2px;
+        }
+
+
+        .subtitulo {
+
+          font-size: 11px;
+          font-weight: bold;
+
+          margin-top: 5px;
+        }
+
+
+        .separador {
+
+          border-top:
+            1px dashed #000;
+
+          margin: 6px 0;
+        }
+
+
+        .datos div {
+          margin: 2px 0;
+        }
+
+
+        table {
+
+          width: 100%;
+
+          border-collapse: collapse;
+
+          table-layout: fixed;
+
+          margin-top: 3px;
+        }
+
+
+        th {
+
+          padding: 3px 1px;
+
+          border-bottom:
+            1px dashed #000;
+
+          font-size: 9px;
+
+          text-align: left;
+        }
+
+
+        td {
+
+          padding: 3px 1px;
+
+          vertical-align: top;
+
+          font-size: 9px;
+        }
+
+
+        .cantidad {
+          width: 9%;
+        }
+
+
+        .descripcion {
+          width: 45%;
+        }
+
+
+        .numero {
+
+          width: 23%;
+
+          text-align: right;
+        }
+
+
+        .detalle {
+
+          margin-top: 1px;
+
+          font-size: 8px;
+        }
+
+
+        .fila {
+
+          display: flex;
+
+          justify-content: space-between;
+
+          gap: 5px;
+
+          margin: 2px 0;
+        }
+
+
+        .total {
+
+          margin-top: 4px;
+
+          padding-top: 4px;
+
+          border-top:
+            1px dashed #000;
+
+          font-size: 12px;
+
+          font-weight: bold;
+        }
+
+
+        .pie {
+
+          margin-top: 12px;
+
+          text-align: center;
+
+          font-size: 9px;
+
+          line-height: 1.4;
+        }
+
+
+        @media print {
+
+          body {
+            width: 72mm;
+          }
+
+        }
+
+      </style>
+
+    </head>
+
+
+    <body>
+
+      <div class="ticket">
+
+
+        <!-- NEGOCIO -->
+
+        <div class="centrado">
+
+          <div class="titulo">
+            RESTAURANTE LA SANTA
+          </div>
+
+          <div>
+            RUC: 0000000000001
+          </div>
+
+          <div>
+            Quito - Ecuador
+          </div>
+
+          <div>
+            Tel: 0999999999
+          </div>
+
+        </div>
+
+
+        <div class="separador"></div>
+
+
+        <!-- FACTURA -->
+
+        <div class="centrado">
+
+          <div class="subtitulo">
+            FACTURA
+          </div>
+
+          <div>
+            No. ${numeroFactura}
+          </div>
+
+        </div>
+
+
+        <div class="separador"></div>
+
+
+        <!-- INFORMACIÓN -->
+
+        <div class="datos">
+
+          <div>
             <strong>Mesa:</strong>
             ${venta.mesa}
-            <br>
+          </div>
 
-            <strong>Cajero:</strong>
+          <div>
+            <strong>Fecha:</strong>
+            ${venta.fecha}
+          </div>
+
+          <div>
+            <strong>Hora:</strong>
+            ${venta.hora}
+          </div>
+
+          <div>
+            <strong>Cajero/a:</strong>
             ${venta.cajero}
           </div>
 
-          <table>
+        </div>
 
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th>Cant.</th>
-                <th>Precio</th>
-                <th>Total</th>
-              </tr>
-            </thead>
 
-            <tbody>
-              ${productosHTML}
-            </tbody>
+        <div class="separador"></div>
 
-          </table>
 
-          <div class="total">
-            TOTAL:
-            $${Number(venta.total).toFixed(2)}
+        <!-- CLIENTE -->
+
+        <div class="datos">
+
+          ${datosClienteHTML}
+
+        </div>
+
+
+        <div class="separador"></div>
+
+
+        <!-- PRODUCTOS -->
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th class="cantidad">
+                CNT
+              </th>
+
+              <th class="descripcion">
+                DESCRIPCIÓN
+              </th>
+
+              <th class="numero">
+                P.UNI
+              </th>
+
+              <th class="numero">
+                VALOR
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            ${productosHTML}
+
+          </tbody>
+
+        </table>
+
+
+        <div class="separador"></div>
+
+
+        <!-- TOTALES -->
+
+        <div>
+
+          <div class="fila">
+
+            <span>
+              Subtotal 15%
+            </span>
+
+            <span>
+              $${subtotal15.toFixed(2)}
+            </span>
+
           </div>
 
-          <div class="datos">
 
-            <strong>Método:</strong>
-            ${
-              venta.metodoPago === "efectivo"
-                ? "Efectivo"
-                : "Transferencia"
-            }
+          <div class="fila">
 
-            ${
-              venta.metodoPago === "efectivo"
-                ? `
-                  <br>
-                  <strong>Recibido:</strong>
-                  $${Number(
-                    venta.efectivoRecibido
-                  ).toFixed(2)}
+            <span>
+              Subtotal 0%
+            </span>
 
-                  <br>
-                  <strong>Cambio:</strong>
-                  $${Number(
-                    venta.cambio
-                  ).toFixed(2)}
-                `
-                : `
-                  <br>
-                  <strong>Referencia:</strong>
-                  ${venta.referencia}
-                `
-            }
-
-            <br>
-
-            <strong>Estado:</strong>
-            ${venta.estado}
+            <span>
+              $${subtotal0.toFixed(2)}
+            </span>
 
           </div>
 
-          <div class="gracias">
-            <strong>
-              ¡Gracias por su visita!
-            </strong>
 
-            <p>
-              ¡Comida como en casa!
-            </p>
+          <div class="fila">
+
+            <span>
+              Subtotal sin impuestos
+            </span>
+
+            <span>
+              $${subtotal15.toFixed(2)}
+            </span>
+
           </div>
 
-        </body>
-      </html>
-    `);
 
-    ventana.document.close();
+          <div class="fila">
 
-    ventana.focus();
+            <span>
+              Descuento
+            </span>
 
-    setTimeout(() => {
-      ventana.print();
-    }, 300);
-  };
+            <span>
+              $${descuento.toFixed(2)}
+            </span>
 
+          </div>
+
+
+          <div class="fila">
+
+            <span>
+              IVA 15%
+            </span>
+
+            <span>
+              $${iva15.toFixed(2)}
+            </span>
+
+          </div>
+
+
+          <div class="fila total">
+
+            <span>
+              VALOR TOTAL
+            </span>
+
+            <span>
+              $${totalVenta.toFixed(2)}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="separador"></div>
+
+
+        <!-- PAGO -->
+
+        <div>
+
+          ${formaPagoHTML}
+
+        </div>
+
+
+        <div class="separador"></div>
+
+
+        <!-- PIE -->
+
+        <div class="pie">
+
+          <strong>
+            ¡GRACIAS POR SU VISITA!
+          </strong>
+
+          <div>
+            ¡Comida como en casa!
+          </div>
+
+        </div>
+
+
+      </div>
+
+
+      <script>
+
+        window.onload = function () {
+
+          window.print();
+
+        };
+
+      </script>
+
+
+    </body>
+
+    </html>
+
+  `);
+
+
+  ventanaImpresion.document.close();
+
+};
 
   return (
 
@@ -491,6 +1036,13 @@ const finalizarPago = () => {
             {ultimaVenta.metodoPago === "efectivo"
               ? "Efectivo"
               : "Transferencia"}
+          </strong>
+        </div>
+
+        <div>
+          <span>Cliente</span>
+          <strong>
+            {ultimaVenta.cliente?.nombre || "CONSUMIDOR FINAL"}
           </strong>
         </div>
 
@@ -774,6 +1326,158 @@ const finalizarPago = () => {
                       </p>
 
                     </div>
+
+                  </div>
+
+
+                  {/* =========================================
+                      DATOS DEL CLIENTE
+                  ========================================= */}
+
+                  <div className="caja-cliente">
+
+                    <div className="caja-cliente-titulo">
+
+                      <div>
+                        <span>👤</span>
+
+                        <div>
+                          <h3>Datos del cliente</h3>
+                          <p>
+                            Seleccione consumidor final o
+                            registre los datos para el comprobante.
+                          </p>
+                        </div>
+                      </div>
+
+                    </div>
+
+
+                    <div className="caja-cliente-opciones">
+
+                      <button
+                        type="button"
+                        className={
+                          tipoCliente === "consumidor_final"
+                            ? "caja-cliente-opcion seleccionada"
+                            : "caja-cliente-opcion"
+                        }
+                        onClick={() => {
+                          setTipoCliente("consumidor_final");
+                          setIdentificacionCliente("");
+                          setNombreCliente("");
+                          setDireccionCliente("");
+                          setTelefonoCliente("");
+                          setCorreoCliente("");
+                        }}
+                      >
+                        👥 Consumidor final
+                      </button>
+
+
+                      <button
+                        type="button"
+                        className={
+                          tipoCliente === "datos"
+                            ? "caja-cliente-opcion seleccionada"
+                            : "caja-cliente-opcion"
+                        }
+                        onClick={() =>
+                          setTipoCliente("datos")
+                        }
+                      >
+                        🪪 Ingresar datos
+                      </button>
+
+                    </div>
+
+
+                    {tipoCliente === "datos" && (
+
+                      <div className="caja-cliente-formulario">
+
+                        <label>
+                          Cédula / RUC *
+                          <input
+                            type="text"
+                            value={identificacionCliente}
+                            onChange={(event) =>
+                              setIdentificacionCliente(
+                                event.target.value.replace(/\D/g, "")
+                              )
+                            }
+                            placeholder="Ej: 1712345678"
+                            maxLength={13}
+                          />
+                        </label>
+
+
+                        <label>
+                          Nombres / Razón social *
+                          <input
+                            type="text"
+                            value={nombreCliente}
+                            onChange={(event) =>
+                              setNombreCliente(
+                                event.target.value
+                              )
+                            }
+                            placeholder="Nombre del cliente"
+                            maxLength={100}
+                          />
+                        </label>
+
+
+                        <label className="caja-cliente-campo-completo">
+                          Dirección
+                          <input
+                            type="text"
+                            value={direccionCliente}
+                            onChange={(event) =>
+                              setDireccionCliente(
+                                event.target.value
+                              )
+                            }
+                            placeholder="Dirección"
+                            maxLength={150}
+                          />
+                        </label>
+
+
+                        <label>
+                          Teléfono
+                          <input
+                            type="text"
+                            value={telefonoCliente}
+                            onChange={(event) =>
+                              setTelefonoCliente(
+                                event.target.value.replace(/\D/g, "")
+                              )
+                            }
+                            placeholder="Ej: 0999999999"
+                            maxLength={15}
+                          />
+                        </label>
+
+
+                        <label>
+                          Correo
+                          <input
+                            type="email"
+                            value={correoCliente}
+                            onChange={(event) =>
+                              setCorreoCliente(
+                                event.target.value
+                              )
+                            }
+                            placeholder="cliente@correo.com"
+                            maxLength={100}
+                          />
+                        </label>
+
+                      </div>
+
+                    )}
 
                   </div>
 
@@ -1245,6 +1949,62 @@ const finalizarPago = () => {
                     comprobanteSeleccionado.cajero
                   }
                 </p>
+
+                <p>
+                  <strong>
+                    Cliente:
+                  </strong>{" "}
+                  {
+                    comprobanteSeleccionado.cliente?.nombre ||
+                    "CONSUMIDOR FINAL"
+                  }
+                </p>
+
+                {comprobanteSeleccionado.cliente?.tipo ===
+                  "datos" && (
+
+                  <>
+                    <p>
+                      <strong>
+                        Cédula / RUC:
+                      </strong>{" "}
+                      {
+                        comprobanteSeleccionado.cliente.identificacion
+                      }
+                    </p>
+
+                    <p>
+                      <strong>
+                        Dirección:
+                      </strong>{" "}
+                      {
+                        comprobanteSeleccionado.cliente.direccion ||
+                        "-"
+                      }
+                    </p>
+
+                    <p>
+                      <strong>
+                        Teléfono:
+                      </strong>{" "}
+                      {
+                        comprobanteSeleccionado.cliente.telefono ||
+                        "-"
+                      }
+                    </p>
+
+                    <p>
+                      <strong>
+                        Correo:
+                      </strong>{" "}
+                      {
+                        comprobanteSeleccionado.cliente.correo ||
+                        "-"
+                      }
+                    </p>
+                  </>
+
+                )}
 
               </div>
 

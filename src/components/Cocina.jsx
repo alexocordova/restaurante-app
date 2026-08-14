@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function Cocina({
   pedido,
@@ -8,8 +8,27 @@ function Cocina({
   estadoProductos,
   setEstadoProductos,
   cerrarSesion,
-  volverMesero
+  volverMesero,
+
+  /* DISPONIBILIDAD OPERATIVA */
+  productos = [],
+  menuDia = {},
+  cambiarDisponibilidadProducto,
+  cambiarDisponibilidadMenuDia
 }) {
+
+  /*
+    Vista principal de Cocina.
+
+    "pedidos" mantiene libre el espacio para trabajar
+    con los pedidos y mesas.
+
+    "productos" abre únicamente el control operativo
+    de productos disponibles o agotados.
+  */
+  const [vistaCocina, setVistaCocina] =
+    useState("pedidos");
+
 
   /* ==================================================
      INFORMACIÓN GENERAL DEL PEDIDO
@@ -190,6 +209,103 @@ function Cocina({
         );
 
 
+  /* ==================================================
+     DISPONIBILIDAD DE PRODUCTOS
+
+     Cocina puede informar en el momento que un producto
+     se termina o vuelve a estar disponible.
+
+     Se muestran únicamente productos activos que requieren
+     preparación en cocina. El Almuerzo se controla aparte
+     mediante las opciones del menú del día.
+  ================================================== */
+
+  const productosCocina = productos.filter(
+    (producto) =>
+      producto.activo !== false &&
+      producto.requiereCocina !== false &&
+      !producto.nombre
+        .toLowerCase()
+        .includes("almuerzo")
+  );
+
+
+  const opcionesMenuDia = [
+
+    {
+      tipo: "Sopa",
+      nombre: menuDia?.sopa1 || "",
+      campo: "sopa1Disponible",
+      disponible:
+        menuDia?.sopa1Disponible !== false
+    },
+
+    {
+      tipo: "Sopa",
+      nombre: menuDia?.sopa2 || "",
+      campo: "sopa2Disponible",
+      disponible:
+        menuDia?.sopa2Disponible !== false
+    },
+
+    {
+      tipo: "Plato fuerte",
+      nombre:
+        menuDia?.platoPrincipal1 || "",
+      campo:
+        "platoPrincipal1Disponible",
+      disponible:
+        menuDia?.platoPrincipal1Disponible !==
+        false
+    },
+
+    {
+      tipo: "Plato fuerte",
+      nombre:
+        menuDia?.platoPrincipal2 || "",
+      campo:
+        "platoPrincipal2Disponible",
+      disponible:
+        menuDia?.platoPrincipal2Disponible !==
+        false
+    }
+
+  ].filter(
+    (opcion) =>
+      opcion.nombre.trim().length > 0
+  );
+
+
+  const cambiarProductoDesdeCocina = (
+    nombreProducto
+  ) => {
+
+    if (!cambiarDisponibilidadProducto) {
+      return;
+    }
+
+    cambiarDisponibilidadProducto(
+      nombreProducto
+    );
+
+  };
+
+
+  const cambiarOpcionMenuDesdeCocina = (
+    campoDisponibilidad
+  ) => {
+
+    if (!cambiarDisponibilidadMenuDia) {
+      return;
+    }
+
+    cambiarDisponibilidadMenuDia(
+      campoDisponibilidad
+    );
+
+  };
+
+
   return (
 
     <div className="despacho-layout">
@@ -202,7 +318,11 @@ function Cocina({
 
         <div className="despacho-logo">
 
-          <h2>LA SANTA</h2>
+          <img
+            src="/logot.png"
+            alt="La Santa"
+            className="despacho-logo-imagen"
+          />
 
           <span>
             Despacho
@@ -215,9 +335,13 @@ function Cocina({
 
           <button
             className={
+              vistaCocina === "pedidos" &&
               estadoPedido === "nuevo"
                 ? "despacho-opcion activa"
                 : "despacho-opcion"
+            }
+            onClick={() =>
+              setVistaCocina("pedidos")
             }
           >
             🔔 Pedidos nuevos
@@ -226,9 +350,13 @@ function Cocina({
 
           <button
             className={
+              vistaCocina === "pedidos" &&
               estadoPedido === "preparando"
                 ? "despacho-opcion activa"
                 : "despacho-opcion"
+            }
+            onClick={() =>
+              setVistaCocina("pedidos")
             }
           >
             👨‍🍳 En preparación
@@ -237,9 +365,13 @@ function Cocina({
 
           <button
             className={
+              vistaCocina === "pedidos" &&
               estadoPedido === "listo"
                 ? "despacho-opcion activa"
                 : "despacho-opcion"
+            }
+            onClick={() =>
+              setVistaCocina("pedidos")
             }
           >
             ✅ Pedidos listos
@@ -247,7 +379,24 @@ function Cocina({
 
 
           <button
+            className={
+              vistaCocina === "productos"
+                ? "despacho-opcion activa"
+                : "despacho-opcion"
+            }
+            onClick={() =>
+              setVistaCocina("productos")
+            }
+          >
+            📦 Productos
+          </button>
+
+
+          <button
             className="despacho-opcion"
+            onClick={() =>
+              setVistaCocina("pedidos")
+            }
           >
             🕘 Historial
           </button>
@@ -318,66 +467,290 @@ function Cocina({
           <div>
 
             <p className="despacho-etiqueta">
-              CONTROL DE PEDIDOS
+              {
+                vistaCocina === "productos"
+                  ? "CONTROL DE DISPONIBILIDAD"
+                  : "CONTROL DE PEDIDOS"
+              }
             </p>
 
             <h1>
-              Despacho de Cocina
+              {
+                vistaCocina === "productos"
+                  ? "Productos de Cocina"
+                  : "Despacho de Cocina"
+              }
             </h1>
 
             <p>
-              Administre la preparación y entrega
-              de los pedidos
+              {
+                vistaCocina === "productos"
+                  ? "Marque únicamente los productos agotados o disponibles."
+                  : "Administre la preparación y entrega de los pedidos."
+              }
             </p>
 
           </div>
 
 
-          <div className="despacho-resumen-superior">
+          {vistaCocina !== "productos" && (
 
-            <div>
+            <div className="despacho-resumen-superior">
 
-              <span>
-                Mesa
-              </span>
+              <div>
 
-              <strong>
-                {mesa || "-"}
-              </strong>
+                <span>
+                  Mesa
+                </span>
+
+                <strong>
+                  {mesa || "-"}
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>
+                  Productos
+                </span>
+
+                <strong>
+                  {totalProductos}
+                </strong>
+
+              </div>
+
+
+              <div>
+
+                <span>
+                  Listos
+                </span>
+
+                <strong>
+                  {productosListos}/{pedido.length}
+                </strong>
+
+              </div>
 
             </div>
 
-
-            <div>
-
-              <span>
-                Productos
-              </span>
-
-              <strong>
-                {totalProductos}
-              </strong>
-
-            </div>
-
-
-            <div>
-
-              <span>
-                Listos
-              </span>
-
-              <strong>
-                {productosListos}/{pedido.length}
-              </strong>
-
-            </div>
-
-          </div>
+          )}
 
         </div>
 
 
+        {
+          vistaCocina === "productos" ? (
+
+            <>
+        {/* ==================================================
+            DISPONIBILIDAD OPERATIVA
+        ================================================== */}
+
+        <section className="cocina-disponibilidad">
+
+          <div className="cocina-disponibilidad-cabecera">
+
+            <div>
+
+              <span className="cocina-disponibilidad-etiqueta">
+                DISPONIBILIDAD
+              </span>
+
+              <h2>
+                Productos disponibles
+              </h2>
+
+              <p>
+                Marque como agotado cuando Cocina ya no pueda
+                preparar un producto.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div className="cocina-disponibilidad-grid">
+
+
+            {/* PRODUCTOS GENERALES */}
+
+            <div className="cocina-disponibilidad-bloque">
+
+              <h3>
+                🍔 Productos de cocina
+              </h3>
+
+
+              {productosCocina.length === 0 ? (
+
+                <div className="cocina-disponibilidad-vacio">
+                  No hay productos de cocina registrados.
+                </div>
+
+              ) : (
+
+                <div className="cocina-disponibilidad-lista">
+
+                  {productosCocina.map(
+                    (producto) => {
+
+                      const disponible =
+                        producto.disponible !== false;
+
+                      return (
+
+                        <div
+                          className="cocina-disponibilidad-item"
+                          key={producto.nombre}
+                        >
+
+                          <div>
+
+                            <span className="cocina-disponibilidad-icono">
+                              {producto.icono}
+                            </span>
+
+                            <strong>
+                              {producto.nombre}
+                            </strong>
+
+                          </div>
+
+
+                          <button
+                            type="button"
+                            className={
+                              disponible
+                                ? "cocina-btn-disponibilidad disponible"
+                                : "cocina-btn-disponibilidad agotado"
+                            }
+                            onClick={() =>
+                              cambiarProductoDesdeCocina(
+                                producto.nombre
+                              )
+                            }
+                          >
+                            {
+                              disponible
+                                ? "🟢 Disponible"
+                                : "🔴 Agotado"
+                            }
+                          </button>
+
+                        </div>
+
+                      );
+
+                    }
+                  )}
+
+                </div>
+
+              )}
+
+            </div>
+
+
+            {/* MENÚ DEL DÍA */}
+
+            <div className="cocina-disponibilidad-bloque">
+
+              <div className="cocina-menu-dia-titulo">
+
+                <h3>
+                  🍽️ Menú del día
+                </h3>
+
+                <small>
+                  {
+                    menuDia?.fecha ||
+                    "Sin fecha"
+                  }
+                </small>
+
+              </div>
+
+
+              {opcionesMenuDia.length === 0 ? (
+
+                <div className="cocina-disponibilidad-vacio">
+                  El Administrador todavía no ha registrado
+                  el menú del día.
+                </div>
+
+              ) : (
+
+                <div className="cocina-disponibilidad-lista">
+
+                  {opcionesMenuDia.map(
+                    (opcion) => (
+
+                      <div
+                        className="cocina-disponibilidad-item"
+                        key={
+                          `${opcion.tipo}-${opcion.nombre}`
+                        }
+                      >
+
+                        <div className="cocina-opcion-menu-info">
+
+                          <small>
+                            {opcion.tipo}
+                          </small>
+
+                          <strong>
+                            {opcion.nombre}
+                          </strong>
+
+                        </div>
+
+
+                        <button
+                          type="button"
+                          className={
+                            opcion.disponible
+                              ? "cocina-btn-disponibilidad disponible"
+                              : "cocina-btn-disponibilidad agotado"
+                          }
+                          onClick={() =>
+                            cambiarOpcionMenuDesdeCocina(
+                              opcion.campo
+                            )
+                          }
+                        >
+                          {
+                            opcion.disponible
+                              ? "🟢 Disponible"
+                              : opcion.tipo === "Sopa"
+                                ? "🔴 Agotada"
+                                : "🔴 Agotado"
+                          }
+                        </button>
+
+                      </div>
+
+                    )
+                  )}
+
+                </div>
+
+              )}
+
+            </div>
+
+          </div>
+
+        </section>
+            </>
+
+          ) : (
+
+            <>
         {/* ==================================================
             SIN PEDIDOS
         ================================================== */}
@@ -804,6 +1177,10 @@ function Cocina({
           </section>
 
         )}
+            </>
+
+          )
+        }
 
       </main>
 

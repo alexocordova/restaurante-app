@@ -7,6 +7,7 @@ import Menu from "./components/Menu";
 import Pedido from "./components/Pedido";
 import Cocina from "./components/Cocina";
 import Caja from "./components/Caja";
+import Administrador from "./components/Administrador";
 
 function App() {
   /* ==================================================
@@ -73,53 +74,318 @@ const [ultimaVenta, setUltimaVenta] = useState(null);
      PRODUCTOS TEMPORALES
   ================================================== */
 
-  const productos = [
+  const [productos, setProductos] = useState([
     {
       nombre: "Desayuno",
       precio: 3.0,
-      icono: "☕️"
+      icono: "☕️",
+      categoria: "Desayunos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "D.Continen",
       precio: 3.5,
-      icono: "🍚"
+      icono: "🍚",
+      categoria: "Desayunos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Encebollado",
       precio: 3.0,
-      icono: "🥘"
+      icono: "🥘",
+      categoria: "Platos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Almuerzos",
       precio: 3.5,
-      icono: "🍽️"
+      icono: "🍽️",
+      categoria: "Almuerzos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Hamburguesa",
       precio: 8.0,
-      icono: "🍔"
+      icono: "🍔",
+      categoria: "Platos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Pizza",
       precio: 10.0,
-      icono: "🍕"
+      icono: "🍕",
+      categoria: "Platos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Churrasco",
       precio: 5.8,
-      icono: "🍖"
+      icono: "🍖",
+      categoria: "Platos",
+      requiereCocina: true,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Postre",
       precio: 3.0,
-      icono: "🍰"
+      icono: "🍰",
+      categoria: "Postres",
+      requiereCocina: false,
+      activo: true,
+      disponible: true
     },
     {
       nombre: "Jugo",
       precio: 3.0,
-      icono: "🧃"
+      icono: "🧃",
+      categoria: "Bebidas",
+      requiereCocina: false,
+      activo: true,
+      disponible: true
     }
-  ];
+  ]);
+
+  /* ==================================================
+     MENÚ DEL DÍA
+  ================================================== */
+
+  const [menuDia, setMenuDia] = useState({
+    fecha: new Date().toLocaleDateString("en-CA"),
+
+    sopa1: "",
+    sopa1Disponible: true,
+
+    sopa2: "",
+    sopa2Disponible: true,
+
+    platoPrincipal1: "",
+    platoPrincipal1Disponible: true,
+
+    platoPrincipal2: "",
+    platoPrincipal2Disponible: true,
+
+    bebida: "",
+    postre: "",
+
+    precioCompleto: 3.5,
+    precioSoloSopa: 1.5,
+    precioSoloSegundo: 2.5
+  });
+
+  /* ==================================================
+     USUARIOS TEMPORALES
+     Luego se guardarán en PostgreSQL
+  ================================================== */
+
+  const [usuariosSistema, setUsuariosSistema] = useState([
+    {
+      id: 1,
+      nombre: "Alex Oña",
+      usuario: "admin",
+      rol: "admin",
+      activo: true
+    },
+    {
+      id: 2,
+      nombre: "Mesero Principal",
+      usuario: "mesero",
+      rol: "mesero",
+      activo: true
+    },
+    {
+      id: 3,
+      nombre: "Cocina",
+      usuario: "cocina",
+      rol: "cocina",
+      activo: true
+    },
+    {
+      id: 4,
+      nombre: "Caja",
+      usuario: "caja",
+      rol: "caja",
+      activo: true
+    }
+  ]);
+
+  /* ==================================================
+     CONFIGURACIÓN TEMPORAL DEL NEGOCIO
+  ================================================== */
+
+  const [configuracionSistema, setConfiguracionSistema] = useState({
+    nombreNegocio: "Restaurante La Santa",
+    ruc: "",
+    direccion: "Quito - Ecuador",
+    telefono: "",
+    correo: "",
+    numeroMesas: 9
+  });
+
+  /* ==================================================
+     ADMINISTRACIÓN DE PRODUCTOS
+  ================================================== */
+
+  const agregarProductoAdmin = (nuevoProducto) => {
+    setProductos((prev) => [
+      ...prev,
+      {
+        ...nuevoProducto,
+        precio: Number(nuevoProducto.precio),
+        activo: true,
+        disponible: true
+      }
+    ]);
+  };
+
+  const actualizarProductoAdmin = (
+    nombreOriginal,
+    datosActualizados
+  ) => {
+    setProductos((prev) =>
+      prev.map((producto) =>
+        producto.nombre === nombreOriginal
+          ? {
+              ...producto,
+              ...datosActualizados,
+              precio: Number(datosActualizados.precio)
+            }
+          : producto
+      )
+    );
+  };
+
+  const cambiarDisponibilidadProducto = (nombre) => {
+    setProductos((prev) =>
+      prev.map((producto) =>
+        producto.nombre === nombre
+          ? {
+              ...producto,
+              disponible: !producto.disponible
+            }
+          : producto
+      )
+    );
+  };
+
+  const cambiarEstadoProducto = (nombre) => {
+    setProductos((prev) =>
+      prev.map((producto) =>
+        producto.nombre === nombre
+          ? {
+              ...producto,
+              activo: !producto.activo
+            }
+          : producto
+      )
+    );
+  };
+
+  const guardarMenuDia = (nuevoMenu) => {
+
+    setMenuDia((menuAnterior) => ({
+
+      ...menuAnterior,
+      ...nuevoMenu,
+
+      /*
+        Si el Administrador cambia el nombre de una opción,
+        esa nueva preparación comienza disponible.
+        Si el nombre no cambió, conserva su disponibilidad.
+      */
+
+      sopa1Disponible:
+        nuevoMenu.sopa1 !== menuAnterior.sopa1
+          ? true
+          : menuAnterior.sopa1Disponible,
+
+      sopa2Disponible:
+        nuevoMenu.sopa2 !== menuAnterior.sopa2
+          ? true
+          : menuAnterior.sopa2Disponible,
+
+      platoPrincipal1Disponible:
+        nuevoMenu.platoPrincipal1 !==
+        menuAnterior.platoPrincipal1
+          ? true
+          : menuAnterior.platoPrincipal1Disponible,
+
+      platoPrincipal2Disponible:
+        nuevoMenu.platoPrincipal2 !==
+        menuAnterior.platoPrincipal2
+          ? true
+          : menuAnterior.platoPrincipal2Disponible
+
+    }));
+
+  };
+
+
+  /* ==================================================
+     DISPONIBILIDAD DEL MENÚ DEL DÍA
+     Lo podrá usar Administrador y luego Cocina.
+  ================================================== */
+
+  const cambiarDisponibilidadMenuDia = (
+    campoDisponibilidad
+  ) => {
+
+    setMenuDia((menuAnterior) => ({
+
+      ...menuAnterior,
+
+      [campoDisponibilidad]:
+        !menuAnterior[campoDisponibilidad]
+
+    }));
+
+  };
+
+  /* ==================================================
+     ADMINISTRACIÓN DE USUARIOS
+  ================================================== */
+
+  const agregarUsuarioAdmin = (nuevoUsuario) => {
+    setUsuariosSistema((prev) => [
+      ...prev,
+      {
+        ...nuevoUsuario,
+        id: Date.now(),
+        activo: true
+      }
+    ]);
+  };
+
+  const cambiarEstadoUsuarioAdmin = (idUsuario) => {
+    setUsuariosSistema((prev) =>
+      prev.map((usuario) =>
+        usuario.id === idUsuario
+          ? {
+              ...usuario,
+              activo: !usuario.activo
+            }
+          : usuario
+      )
+    );
+  };
+
+  const actualizarConfiguracionAdmin = (nuevaConfiguracion) => {
+    setConfiguracionSistema({
+      ...nuevaConfiguracion
+    });
+  };
 
   /* ==================================================
      INICIO Y CIERRE DE SESIÓN
@@ -274,6 +540,21 @@ const [ultimaVenta, setUltimaVenta] = useState(null);
 
   /* AGREGA UN PRODUCTO AL PEDIDO */
   const agregarPedido = (producto) => {
+
+  /* NO PERMITE VENDER PRODUCTOS INACTIVOS O AGOTADOS */
+  if (producto.activo === false) {
+    window.alert(
+      `${producto.nombre} se encuentra inactivo.`
+    );
+    return;
+  }
+
+  if (producto.disponible === false) {
+    window.alert(
+      `${producto.nombre} se encuentra AGOTADO.`
+    );
+    return;
+  }
 
   /* SI EL PEDIDO YA FUE ENVIADO,
      EL PRODUCTO PASA A ADICIONALES */
@@ -583,20 +864,16 @@ const retirarProducto = (nombreProducto) => {
 
   const nuevaVenta = {
     id: Date.now(),
-
     numeroComprobante,
-
     fecha: ahora.toLocaleDateString("es-EC"),
-
     hora: ahora.toLocaleTimeString("es-EC", {
       hour: "2-digit",
       minute: "2-digit"
     }),
 
     mesa,
-
     cajero: "Alex Oña",
-
+    cliente: datosPago.cliente,
     productos: pedido.map((item) => ({
       ...item
     })),
@@ -694,6 +971,40 @@ const finalizarCobro = () => {
     );
   }
 
+  /* ==================================================
+     ROL ADMINISTRADOR
+  ================================================== */
+
+  if (rol === "admin") {
+    return (
+      <Administrador
+        ventas={ventas}
+        estadoMesas={estadoMesas}
+        productos={productos}
+        datosMesas={datosMesas}
+        menuDia={menuDia}
+        usuarios={usuariosSistema}
+        configuracion={configuracionSistema}
+        agregarProducto={agregarProductoAdmin}
+        actualizarProducto={actualizarProductoAdmin}
+        cambiarDisponibilidadProducto={
+          cambiarDisponibilidadProducto
+        }
+        cambiarEstadoProducto={cambiarEstadoProducto}
+        guardarMenuDia={guardarMenuDia}
+        cambiarDisponibilidadMenuDia={
+          cambiarDisponibilidadMenuDia
+        }
+        agregarUsuario={agregarUsuarioAdmin}
+        cambiarEstadoUsuario={cambiarEstadoUsuarioAdmin}
+        actualizarConfiguracion={
+          actualizarConfiguracionAdmin
+        }
+        cerrarSesion={cerrarSesion}
+      />
+    );
+  }
+
   /* ROL DESPACHO */
   if (rol === "cocina") {
     return (
@@ -704,6 +1015,14 @@ const finalizarCobro = () => {
         setEstadoPedido={setEstadoPedido}
         estadoProductos={estadoProductos}
         setEstadoProductos={setEstadoProductos}
+        productos={productos}
+        menuDia={menuDia}
+        cambiarDisponibilidadProducto={
+          cambiarDisponibilidadProducto
+        }
+        cambiarDisponibilidadMenuDia={
+          cambiarDisponibilidadMenuDia
+        }
         cerrarSesion={cerrarSesion}
         volverMesero={() => setPantallaCocina(false)}
       />
@@ -756,6 +1075,14 @@ finalizarCobro={finalizarCobro}
         setEstadoPedido={setEstadoPedido}
         estadoProductos={estadoProductos}
         setEstadoProductos={setEstadoProductos}
+        productos={productos}
+        menuDia={menuDia}
+        cambiarDisponibilidadProducto={
+          cambiarDisponibilidadProducto
+        }
+        cambiarDisponibilidadMenuDia={
+          cambiarDisponibilidadMenuDia
+        }
         cerrarSesion={cerrarSesion}
         volverMesero={() => setPantallaCocina(false)}
       />
@@ -795,6 +1122,7 @@ finalizarCobro={finalizarCobro}
           cambiarMesa={cambiarMesa}
           cerrarSesion={cerrarSesion}
           estadoPedido={estadoPedido}
+          menuDia={menuDia}
         />
 
         <Pedido
