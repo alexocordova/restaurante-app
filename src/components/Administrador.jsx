@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 function Administrador({
   ventas = [],
@@ -15,10 +15,22 @@ function Administrador({
   guardarMenuDia,
   cambiarDisponibilidadMenuDia,
   agregarUsuario,
+  actualizarUsuario,
   cambiarEstadoUsuario,
+  desbloquearUsuario,
+  cerrarSesionUsuario,
   actualizarConfiguracion,
-  cerrarSesion
+  cerrarSesion,
+  usuarioActual
 }) {
+
+  const iconosProducto = [
+    "🍽️", "🍔", "🍕", "🍗", "🥩", "🍖",
+    "🥘", "🍲", "🍛", "🍝", "🍚", "🥗",
+    "🥪", "🌮", "🌯", "🍟", "🥟", "🍳",
+    "🥣", "☕", "🧃", "🥤", "🍹", "💧",
+    "🍰", "🍮", "🍨", "🍪", "🍞", "🥐"
+  ];
 
   const [seccion, setSeccion] =
     useState("dashboard");
@@ -66,8 +78,54 @@ function Administrador({
         menuDia.precioSoloSegundo ?? 2.5
     });
 
+
+  /*
+    El menú llega de PostgreSQL de forma asíncrona.
+    Cuando App.jsx lo carga, actualizamos el formulario
+    del Administrador sin tocar el diseño.
+  */
+  useEffect(() => {
+
+    setFormMenuDia({
+      fecha:
+        menuDia.fecha ||
+        new Date().toLocaleDateString("en-CA"),
+
+      sopa1:
+        menuDia.sopa1 || "",
+
+      sopa2:
+        menuDia.sopa2 || "",
+
+      platoPrincipal1:
+        menuDia.platoPrincipal1 || "",
+
+      platoPrincipal2:
+        menuDia.platoPrincipal2 || "",
+
+      bebida:
+        menuDia.bebida || "",
+
+      postre:
+        menuDia.postre || "",
+
+      precioCompleto:
+        menuDia.precioCompleto ?? 3.5,
+
+      precioSoloSopa:
+        menuDia.precioSoloSopa ?? 1.5,
+
+      precioSoloSegundo:
+        menuDia.precioSoloSegundo ?? 2.5
+    });
+
+  }, [menuDia]);
+
   const [modalUsuario, setModalUsuario] =
     useState(false);
+
+  const [usuarioEditando, setUsuarioEditando] =
+    useState(null);
 
   const [formUsuario, setFormUsuario] =
     useState({
@@ -76,6 +134,20 @@ function Administrador({
       clave: "",
       rol: "mesero"
     });
+
+  /* ==================================================
+     FILTROS DE REPORTES
+  ================================================== */
+
+  const fechaHoyReporte =
+    new Date().toLocaleDateString("en-CA");
+
+  const [reporteDesde, setReporteDesde] =
+    useState(fechaHoyReporte);
+
+  const [reporteHasta, setReporteHasta] =
+    useState(fechaHoyReporte);
+
 
   const [formConfiguracion, setFormConfiguracion] =
     useState({
@@ -89,8 +161,27 @@ function Administrador({
       telefono: configuracion.telefono || "",
       correo: configuracion.correo || "",
       numeroMesas:
-        configuracion.numeroMesas || 9
+        configuracion.numeroMesas || 10,
+      ivaPorcentaje:
+        configuracion.ivaPorcentaje ?? 0
     });
+
+
+  useEffect(() => {
+    setFormConfiguracion({
+      nombreNegocio:
+        configuracion.nombreNegocio || "Restaurante La Santa",
+      ruc: configuracion.ruc || "",
+      direccion:
+        configuracion.direccion || "Quito - Ecuador",
+      telefono: configuracion.telefono || "",
+      correo: configuracion.correo || "",
+      numeroMesas:
+        Number(configuracion.numeroMesas || 10),
+      ivaPorcentaje:
+        Number(configuracion.ivaPorcentaje || 0)
+    });
+  }, [configuracion]);
 
 
   /* ==================================================
@@ -274,6 +365,982 @@ function Administrador({
 
 
   /* ==================================================
+     REPORTES POR FECHA E IMPRESIÓN
+  ================================================== */
+
+  const obtenerFechaVentaReporte = (
+    venta
+  ) => {
+
+    if (venta.fechaVenta) {
+
+      return new Date(
+        venta.fechaVenta
+      ).toLocaleDateString("en-CA");
+
+    }
+
+
+    /*
+      Compatibilidad con ventas antiguas que pudieran
+      tener únicamente el texto de fecha.
+    */
+    if (venta.fecha) {
+
+      const partes =
+        String(venta.fecha).split("/");
+
+      if (partes.length === 3) {
+
+        const [
+          dia,
+          mes,
+          anio
+        ] = partes;
+
+        return (
+          `${anio}-` +
+          `${String(mes).padStart(2, "0")}-` +
+          `${String(dia).padStart(2, "0")}`
+        );
+
+      }
+
+    }
+
+
+    return "";
+
+  };
+
+
+  const ventasReporte = useMemo(
+    () => {
+
+      return ventas.filter(
+        (venta) => {
+
+          const fechaVenta =
+            obtenerFechaVentaReporte(
+              venta
+            );
+
+
+          if (!fechaVenta) {
+            return false;
+          }
+
+
+          return (
+            fechaVenta >= reporteDesde &&
+            fechaVenta <= reporteHasta
+          );
+
+        }
+      );
+
+    },
+    [
+      ventas,
+      reporteDesde,
+      reporteHasta
+    ]
+  );
+
+
+  const resumenReporte = useMemo(
+    () => {
+
+      const efectivo =
+        ventasReporte.filter(
+          (venta) =>
+            venta.metodoPago ===
+            "efectivo"
+        );
+
+      const transferencias =
+        ventasReporte.filter(
+          (venta) =>
+            venta.metodoPago ===
+            "transferencia"
+        );
+
+
+      const totalVentas =
+        ventasReporte.reduce(
+          (total, venta) =>
+            total +
+            Number(
+              venta.total || 0
+            ),
+          0
+        );
+
+
+      const totalEfectivo =
+        efectivo.reduce(
+          (total, venta) =>
+            total +
+            Number(
+              venta.total || 0
+            ),
+          0
+        );
+
+
+      const totalTransferencias =
+        transferencias.reduce(
+          (total, venta) =>
+            total +
+            Number(
+              venta.total || 0
+            ),
+          0
+        );
+
+
+      const efectivoRecibido =
+        efectivo.reduce(
+          (total, venta) =>
+            total +
+            Number(
+              venta.efectivoRecibido ??
+              venta.total ??
+              0
+            ),
+          0
+        );
+
+
+      const cambioEntregado =
+        efectivo.reduce(
+          (total, venta) =>
+            total +
+            Number(
+              venta.cambio || 0
+            ),
+          0
+        );
+
+
+      return {
+
+        ventas: ventasReporte.length,
+
+        totalVentas,
+
+        ticketPromedio:
+          ventasReporte.length > 0
+            ? totalVentas /
+              ventasReporte.length
+            : 0,
+
+        efectivo,
+        transferencias,
+
+        totalEfectivo,
+        totalTransferencias,
+
+        efectivoRecibido,
+        cambioEntregado
+
+      };
+
+    },
+    [ventasReporte]
+  );
+
+
+  const fechaBonitaReporte = (
+    fecha
+  ) => {
+
+    if (!fecha) {
+      return "";
+    }
+
+
+    return new Date(
+      `${fecha}T00:00:00`
+    ).toLocaleDateString(
+      "es-EC",
+      {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }
+    );
+
+  };
+
+
+  const escaparHtml = (
+    valor
+  ) => {
+
+    return String(
+      valor ?? ""
+    )
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+
+  };
+
+
+  const validarPeriodoReporte = () => {
+
+    if (
+      !reporteDesde ||
+      !reporteHasta
+    ) {
+
+      window.alert(
+        "Seleccione la fecha inicial y final."
+      );
+
+      return false;
+
+    }
+
+
+    if (
+      reporteDesde >
+      reporteHasta
+    ) {
+
+      window.alert(
+        "La fecha inicial no puede ser mayor que la fecha final."
+      );
+
+      return false;
+
+    }
+
+
+    return true;
+
+  };
+
+
+  const imprimirDocumento = (
+    titulo,
+    contenido
+  ) => {
+
+    const ventana =
+      window.open(
+        "",
+        "_blank",
+        "width=1050,height=800"
+      );
+
+
+    if (!ventana) {
+
+      window.alert(
+        "El navegador bloqueó la ventana de impresión. Permita ventanas emergentes para La Santa."
+      );
+
+      return;
+
+    }
+
+
+    const nombreNegocio =
+      configuracion.nombreNegocio ||
+      "Restaurante La Santa";
+
+
+    const datosNegocio = [
+
+      configuracion.ruc
+        ? `RUC: ${escaparHtml(configuracion.ruc)}`
+        : "",
+
+      configuracion.direccion
+        ? escaparHtml(configuracion.direccion)
+        : "",
+
+      configuracion.telefono
+        ? `Tel: ${escaparHtml(configuracion.telefono)}`
+        : ""
+
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+
+    ventana.document.write(`
+      <!DOCTYPE html>
+      <html lang="es">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${escaparHtml(titulo)}</title>
+
+        <style>
+          * {
+            box-sizing: border-box;
+          }
+
+          body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #111;
+            margin: 24px;
+            font-size: 12px;
+          }
+
+          .cabecera {
+            text-align: center;
+            padding-bottom: 14px;
+            border-bottom: 2px solid #111;
+            margin-bottom: 18px;
+          }
+
+          .cabecera h1 {
+            margin: 0 0 5px;
+            font-size: 22px;
+          }
+
+          .cabecera h2 {
+            margin: 8px 0 5px;
+            font-size: 17px;
+          }
+
+          .cabecera p {
+            margin: 3px 0;
+          }
+
+          .resumen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+          }
+
+          .resumen div {
+            border: 1px solid #bbb;
+            padding: 10px;
+          }
+
+          .resumen span {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+          }
+
+          .resumen strong {
+            font-size: 16px;
+          }
+
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+          }
+
+          th,
+          td {
+            border-bottom: 1px solid #ccc;
+            padding: 7px 5px;
+            text-align: left;
+            vertical-align: top;
+          }
+
+          th {
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            font-size: 10px;
+            text-transform: uppercase;
+          }
+
+          td.numero,
+          th.numero {
+            text-align: right;
+            white-space: nowrap;
+          }
+
+          .total-final {
+            margin-top: 18px;
+            border-top: 2px solid #111;
+            padding-top: 10px;
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+          }
+
+          .sin-datos {
+            text-align: center;
+            padding: 30px;
+            border: 1px solid #ccc;
+            margin-top: 15px;
+          }
+
+          .pie {
+            margin-top: 28px;
+            padding-top: 10px;
+            border-top: 1px solid #bbb;
+            font-size: 10px;
+            color: #555;
+          }
+
+          @media print {
+            @page {
+              size: A4;
+              margin: 12mm;
+            }
+
+            body {
+              margin: 0;
+            }
+          }
+        </style>
+      </head>
+
+      <body>
+
+        <div class="cabecera">
+
+          <h1>
+            ${escaparHtml(nombreNegocio)}
+          </h1>
+
+          ${
+            datosNegocio
+              ? `<p>${datosNegocio}</p>`
+              : ""
+          }
+
+          <h2>
+            ${escaparHtml(titulo)}
+          </h2>
+
+          <p>
+            Período:
+            <strong>
+              ${fechaBonitaReporte(reporteDesde)}
+              -
+              ${fechaBonitaReporte(reporteHasta)}
+            </strong>
+          </p>
+
+        </div>
+
+        ${contenido}
+
+        <div class="pie">
+          Generado:
+          ${new Date().toLocaleString("es-EC")}
+        </div>
+
+      </body>
+      </html>
+    `);
+
+
+    ventana.document.close();
+    ventana.focus();
+
+
+    setTimeout(
+      () => {
+        ventana.print();
+      },
+      250
+    );
+
+  };
+
+
+  const filaComunVenta = (
+    venta
+  ) => {
+
+    const fecha =
+      venta.fechaVenta
+        ? new Date(
+            venta.fechaVenta
+          )
+        : null;
+
+
+    const fechaTexto =
+      fecha
+        ? fecha.toLocaleDateString(
+            "es-EC"
+          )
+        : venta.fecha || "";
+
+
+    const horaTexto =
+      venta.hora ||
+      (
+        fecha
+          ? fecha.toLocaleTimeString(
+              "es-EC",
+              {
+                hour: "2-digit",
+                minute: "2-digit"
+              }
+            )
+          : ""
+      );
+
+
+    return {
+      comprobante:
+        venta.numeroComprobante ||
+        venta.id ||
+        "",
+
+      fecha:
+        `${fechaTexto} ${horaTexto}`.trim(),
+
+      mesa:
+        venta.mesa ||
+        venta.mesaNumero ||
+        "-",
+
+      cliente:
+        venta.cliente?.nombre ||
+        "CONSUMIDOR FINAL",
+
+      total:
+        Number(
+          venta.total || 0
+        )
+
+    };
+
+  };
+
+
+  const imprimirCierreCompleto = () => {
+
+    if (!validarPeriodoReporte()) {
+      return;
+    }
+
+
+    const filas =
+      ventasReporte.map(
+        (venta) => {
+
+          const datos =
+            filaComunVenta(
+              venta
+            );
+
+
+          const metodo =
+            venta.metodoPago ===
+              "efectivo"
+              ? "Efectivo"
+              : "Transferencia";
+
+
+          const referencia =
+            venta.metodoPago ===
+              "transferencia"
+              ? venta.referencia || "-"
+              : "-";
+
+
+          return `
+            <tr>
+              <td>
+                #${escaparHtml(datos.comprobante)}
+              </td>
+
+              <td>
+                ${escaparHtml(datos.fecha)}
+              </td>
+
+              <td>
+                Mesa ${escaparHtml(datos.mesa)}
+              </td>
+
+              <td>
+                ${escaparHtml(datos.cliente)}
+              </td>
+
+              <td>
+                ${metodo}
+              </td>
+
+              <td>
+                ${escaparHtml(referencia)}
+              </td>
+
+              <td class="numero">
+                $${datos.total.toFixed(2)}
+              </td>
+            </tr>
+          `;
+
+        }
+      )
+      .join("");
+
+
+    const contenido = `
+
+      <div class="resumen">
+
+        <div>
+          <span>Total vendido</span>
+          <strong>
+            $${resumenReporte.totalVentas.toFixed(2)}
+          </strong>
+        </div>
+
+        <div>
+          <span>Ventas realizadas</span>
+          <strong>
+            ${resumenReporte.ventas}
+          </strong>
+        </div>
+
+        <div>
+          <span>Ticket promedio</span>
+          <strong>
+            $${resumenReporte.ticketPromedio.toFixed(2)}
+          </strong>
+        </div>
+
+        <div>
+          <span>Efectivo</span>
+          <strong>
+            $${resumenReporte.totalEfectivo.toFixed(2)}
+          </strong>
+        </div>
+
+        <div>
+          <span>Transferencias</span>
+          <strong>
+            $${resumenReporte.totalTransferencias.toFixed(2)}
+          </strong>
+        </div>
+
+      </div>
+
+      ${
+        ventasReporte.length === 0
+          ? `
+            <div class="sin-datos">
+              No existen ventas en el período seleccionado.
+            </div>
+          `
+          : `
+            <table>
+
+              <thead>
+                <tr>
+                  <th>Comprobante</th>
+                  <th>Fecha / hora</th>
+                  <th>Mesa</th>
+                  <th>Cliente</th>
+                  <th>Forma de pago</th>
+                  <th>Referencia</th>
+                  <th class="numero">Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                ${filas}
+              </tbody>
+
+            </table>
+
+            <div class="total-final">
+              TOTAL VENTAS:
+              $${resumenReporte.totalVentas.toFixed(2)}
+            </div>
+          `
+      }
+    `;
+
+
+    imprimirDocumento(
+      "CIERRE / RESUMEN DE VENTAS",
+      contenido
+    );
+
+  };
+
+
+  const imprimirEfectivo = () => {
+
+    if (!validarPeriodoReporte()) {
+      return;
+    }
+
+
+    const filas =
+      resumenReporte.efectivo.map(
+        (venta) => {
+
+          const datos =
+            filaComunVenta(
+              venta
+            );
+
+
+          const recibido =
+            Number(
+              venta.efectivoRecibido ??
+              venta.total ??
+              0
+            );
+
+
+          const cambio =
+            Number(
+              venta.cambio || 0
+            );
+
+
+          return `
+            <tr>
+
+              <td>
+                #${escaparHtml(datos.comprobante)}
+              </td>
+
+              <td>
+                ${escaparHtml(datos.fecha)}
+              </td>
+
+              <td>
+                Mesa ${escaparHtml(datos.mesa)}
+              </td>
+
+              <td>
+                ${escaparHtml(datos.cliente)}
+              </td>
+
+              <td class="numero">
+                $${datos.total.toFixed(2)}
+              </td>
+
+              <td class="numero">
+                $${recibido.toFixed(2)}
+              </td>
+
+              <td class="numero">
+                $${cambio.toFixed(2)}
+              </td>
+
+            </tr>
+          `;
+
+        }
+      )
+      .join("");
+
+
+    const contenido = `
+
+      <div class="resumen">
+
+        <div>
+          <span>Ventas en efectivo</span>
+          <strong>
+            ${resumenReporte.efectivo.length}
+          </strong>
+        </div>
+
+        <div>
+          <span>Total ventas efectivo</span>
+          <strong>
+            $${resumenReporte.totalEfectivo.toFixed(2)}
+          </strong>
+        </div>
+
+        <div>
+          <span>Efectivo recibido</span>
+          <strong>
+            $${resumenReporte.efectivoRecibido.toFixed(2)}
+          </strong>
+        </div>
+
+        <div>
+          <span>Cambio entregado</span>
+          <strong>
+            $${resumenReporte.cambioEntregado.toFixed(2)}
+          </strong>
+        </div>
+
+      </div>
+
+      ${
+        resumenReporte.efectivo.length === 0
+          ? `
+            <div class="sin-datos">
+              No existen ventas en efectivo en el período seleccionado.
+            </div>
+          `
+          : `
+            <table>
+
+              <thead>
+                <tr>
+                  <th>Comprobante</th>
+                  <th>Fecha / hora</th>
+                  <th>Mesa</th>
+                  <th>Cliente</th>
+                  <th class="numero">Venta</th>
+                  <th class="numero">Recibido</th>
+                  <th class="numero">Cambio</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                ${filas}
+              </tbody>
+
+            </table>
+
+            <div class="total-final">
+              EFECTIVO DE VENTAS:
+              $${resumenReporte.totalEfectivo.toFixed(2)}
+            </div>
+          `
+      }
+    `;
+
+
+    imprimirDocumento(
+      "REPORTE DE VENTAS EN EFECTIVO",
+      contenido
+    );
+
+  };
+
+
+  const imprimirTransferencias = () => {
+
+    if (!validarPeriodoReporte()) {
+      return;
+    }
+
+
+    const filas =
+      resumenReporte.transferencias.map(
+        (venta) => {
+
+          const datos =
+            filaComunVenta(
+              venta
+            );
+
+
+          return `
+            <tr>
+
+              <td>
+                #${escaparHtml(datos.comprobante)}
+              </td>
+
+              <td>
+                ${escaparHtml(datos.fecha)}
+              </td>
+
+              <td>
+                Mesa ${escaparHtml(datos.mesa)}
+              </td>
+
+              <td>
+                ${escaparHtml(datos.cliente)}
+              </td>
+
+              <td>
+                ${escaparHtml(
+                  venta.referencia ||
+                  "SIN REFERENCIA"
+                )}
+              </td>
+
+              <td class="numero">
+                $${datos.total.toFixed(2)}
+              </td>
+
+            </tr>
+          `;
+
+        }
+      )
+      .join("");
+
+
+    const contenido = `
+
+      <div class="resumen">
+
+        <div>
+          <span>Transferencias</span>
+          <strong>
+            ${resumenReporte.transferencias.length}
+          </strong>
+        </div>
+
+        <div>
+          <span>Total transferencias</span>
+          <strong>
+            $${resumenReporte.totalTransferencias.toFixed(2)}
+          </strong>
+        </div>
+
+      </div>
+
+      ${
+        resumenReporte.transferencias.length === 0
+          ? `
+            <div class="sin-datos">
+              No existen transferencias en el período seleccionado.
+            </div>
+          `
+          : `
+            <table>
+
+              <thead>
+                <tr>
+                  <th>Comprobante</th>
+                  <th>Fecha / hora</th>
+                  <th>Mesa</th>
+                  <th>Cliente</th>
+                  <th>Referencia bancaria</th>
+                  <th class="numero">Total</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                ${filas}
+              </tbody>
+
+            </table>
+
+            <div class="total-final">
+              TOTAL TRANSFERENCIAS:
+              $${resumenReporte.totalTransferencias.toFixed(2)}
+            </div>
+          `
+      }
+    `;
+
+
+    imprimirDocumento(
+      "REPORTE DE TRANSFERENCIAS",
+      contenido
+    );
+
+  };
+
+
+  /* ==================================================
      PRODUCTOS
   ================================================== */
 
@@ -315,7 +1382,7 @@ function Administrador({
   };
 
 
-  const guardarProducto = () => {
+  const guardarProducto = async () => {
 
     if (
       formProducto.nombre.trim().length < 2
@@ -368,21 +1435,30 @@ function Administrador({
     };
 
 
+    let guardado = false;
+
+
     if (productoEditando) {
 
-      actualizarProducto(
+      guardado = await actualizarProducto(
         productoEditando,
         datos
       );
 
     } else {
 
-      agregarProducto(datos);
+      guardado = await agregarProducto(
+        datos
+      );
 
     }
 
 
-    setModalProducto(false);
+    if (guardado !== false) {
+
+      setModalProducto(false);
+
+    }
 
   };
 
@@ -391,7 +1467,7 @@ function Administrador({
      MENÚ DEL DÍA
   ================================================== */
 
-  const guardarMenu = () => {
+  const guardarMenu = async () => {
 
     if (
       Number(formMenuDia.precioCompleto) <= 0 ||
@@ -408,25 +1484,30 @@ function Administrador({
     }
 
 
-    guardarMenuDia({
+    const guardado =
+      await guardarMenuDia({
 
-      ...formMenuDia,
+        ...formMenuDia,
 
-      precioCompleto:
-        Number(formMenuDia.precioCompleto),
+        precioCompleto:
+          Number(formMenuDia.precioCompleto),
 
-      precioSoloSopa:
-        Number(formMenuDia.precioSoloSopa),
+        precioSoloSopa:
+          Number(formMenuDia.precioSoloSopa),
 
-      precioSoloSegundo:
-        Number(formMenuDia.precioSoloSegundo)
+        precioSoloSegundo:
+          Number(formMenuDia.precioSoloSegundo)
 
-    });
+      });
 
 
-    window.alert(
-      "Menú del día guardado correctamente."
-    );
+    if (guardado !== false) {
+
+      window.alert(
+        "Menú del día guardado correctamente."
+      );
+
+    }
 
   };
 
@@ -435,57 +1516,138 @@ function Administrador({
      USUARIOS
   ================================================== */
 
-  const guardarUsuario = () => {
-
-    if (
-      formUsuario.nombre.trim().length < 3
-    ) {
-      window.alert(
-        "Ingrese el nombre del usuario."
-      );
-      return;
-    }
-
-    if (
-      formUsuario.usuario.trim().length < 3
-    ) {
-      window.alert(
-        "Ingrese un nombre de usuario."
-      );
-      return;
-    }
-
-    if (
-      formUsuario.clave.trim().length < 4
-    ) {
-      window.alert(
-        "La contraseña debe tener al menos 4 caracteres."
-      );
-      return;
-    }
-
-
-    agregarUsuario({
-      nombre:
-        formUsuario.nombre.trim(),
-      usuario:
-        formUsuario.usuario.trim(),
-      clave:
-        formUsuario.clave,
-      rol:
-        formUsuario.rol
-    });
-
-
+  const abrirNuevoUsuario = () => {
+    setUsuarioEditando(null);
     setFormUsuario({
       nombre: "",
       usuario: "",
       clave: "",
       rol: "mesero"
     });
+    setModalUsuario(true);
+  };
 
-    setModalUsuario(false);
 
+  const abrirEditarUsuario = (usuario) => {
+    setUsuarioEditando(usuario);
+    setFormUsuario({
+      nombre: usuario.nombre || "",
+      usuario: usuario.usuario || "",
+      clave: "",
+      rol: usuario.rol || "mesero"
+    });
+    setModalUsuario(true);
+  };
+
+
+  const guardarUsuario = async () => {
+
+    if (formUsuario.nombre.trim().length < 3) {
+      window.alert("Ingrese el nombre del usuario.");
+      return;
+    }
+
+    if (formUsuario.usuario.trim().length < 3) {
+      window.alert("Ingrese un nombre de usuario.");
+      return;
+    }
+
+    /*
+      Al crear, la contraseña es obligatoria.
+      Al editar, dejarla vacía conserva la contraseña actual.
+    */
+    if (
+      !usuarioEditando &&
+      formUsuario.clave.trim().length < 8
+    ) {
+      window.alert(
+        "La contraseña debe tener al menos 8 caracteres."
+      );
+      return;
+    }
+
+    if (
+      usuarioEditando &&
+      formUsuario.clave.length > 0 &&
+      formUsuario.clave.length < 8
+    ) {
+      window.alert(
+        "La nueva contraseña debe tener al menos 8 caracteres."
+      );
+      return;
+    }
+
+    let guardado = false;
+
+    if (usuarioEditando) {
+      guardado = await actualizarUsuario(
+        usuarioEditando.id,
+        {
+          nombre: formUsuario.nombre.trim(),
+          usuario: formUsuario.usuario.trim(),
+          clave: formUsuario.clave,
+          rol: formUsuario.rol,
+          activo: usuarioEditando.activo
+        }
+      );
+    } else {
+      guardado = await agregarUsuario({
+        nombre: formUsuario.nombre.trim(),
+        usuario: formUsuario.usuario.trim(),
+        clave: formUsuario.clave,
+        rol: formUsuario.rol
+      });
+    }
+
+    if (guardado !== false) {
+      setFormUsuario({
+        nombre: "",
+        usuario: "",
+        clave: "",
+        rol: "mesero"
+      });
+      setUsuarioEditando(null);
+      setModalUsuario(false);
+      window.alert(
+        usuarioEditando
+          ? "Usuario actualizado correctamente."
+          : "Usuario creado correctamente."
+      );
+    }
+  };
+
+
+  const manejarDesbloqueo = async (usuario) => {
+    const confirmar = window.confirm(
+      `¿Desbloquear al usuario ${usuario.usuario}?`
+    );
+
+    if (!confirmar) return;
+
+    const correcto = await desbloquearUsuario(
+      usuario.id
+    );
+
+    if (correcto !== false) {
+      window.alert("Usuario desbloqueado correctamente.");
+    }
+  };
+
+
+  const manejarCerrarSesionUsuario = async (usuario) => {
+    const confirmar = window.confirm(
+      `¿Cerrar la sesión activa de ${usuario.nombre}?`
+    );
+
+    if (!confirmar) return;
+
+    const correcto = await cerrarSesionUsuario(
+      usuario.id
+    );
+
+    if (correcto !== false) {
+      window.alert("Sesión cerrada correctamente.");
+    }
   };
 
 
@@ -493,15 +1655,17 @@ function Administrador({
      CONFIGURACIÓN
   ================================================== */
 
-  const guardarConfiguracion = () => {
+  const guardarConfiguracion = async () => {
 
-    actualizarConfiguracion(
+    const guardado = await actualizarConfiguracion(
       formConfiguracion
     );
 
-    window.alert(
-      "Configuración guardada correctamente."
-    );
+    if (guardado !== false) {
+      window.alert(
+        "Configuración guardada correctamente."
+      );
+    }
 
   };
 
@@ -1946,9 +3110,7 @@ function Administrador({
 
               <button
                 className="admin2-btn-principal"
-                onClick={() =>
-                  setModalUsuario(true)
-                }
+                onClick={abrirNuevoUsuario}
               >
                 + Nuevo usuario
               </button>
@@ -1968,7 +3130,8 @@ function Administrador({
                       <th>Usuario</th>
                       <th>Rol</th>
                       <th>Estado</th>
-                      <th>Acción</th>
+                      <th>Sesión</th>
+                      <th>Acciones</th>
                     </tr>
                   </thead>
 
@@ -1978,53 +3141,86 @@ function Administrador({
 
                       <tr key={usuario.id}>
 
-                        <td>
-                          {usuario.nombre}
-                        </td>
+                        <td>{usuario.nombre}</td>
+
+                        <td>{usuario.usuario}</td>
+
+                        <td>{textoRol(usuario.rol)}</td>
 
                         <td>
-                          {usuario.usuario}
-                        </td>
+                          <div className="admin2-usuario-estados">
+                            <span
+                              className={
+                                usuario.activo
+                                  ? "admin2-estado activo"
+                                  : "admin2-estado inactivo"
+                              }
+                            >
+                              {usuario.activo ? "Activo" : "Inactivo"}
+                            </span>
 
-                        <td>
-                          {
-                            textoRol(
-                              usuario.rol
-                            )
-                          }
+                            {usuario.bloqueado && (
+                              <span className="admin2-estado bloqueado">
+                                🔒 Bloqueado
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         <td>
                           <span
                             className={
-                              usuario.activo
-                                ? "admin2-estado activo"
-                                : "admin2-estado inactivo"
+                              usuario.sesionActiva
+                                ? "admin2-sesion activa"
+                                : "admin2-sesion"
                             }
                           >
-                            {
-                              usuario.activo
-                                ? "Activo"
-                                : "Inactivo"
-                            }
+                            {usuario.sesionActiva
+                              ? "🟢 Iniciada"
+                              : "⚪ Sin sesión"}
                           </span>
                         </td>
 
                         <td>
-                          <button
-                            className="admin2-btn-tabla"
-                            onClick={() =>
-                              cambiarEstadoUsuario(
-                                usuario.id
-                              )
-                            }
-                          >
-                            {
-                              usuario.activo
-                                ? "Desactivar"
-                                : "Activar"
-                            }
-                          </button>
+                          <div className="admin2-acciones-usuario">
+
+                            <button
+                              className="admin2-btn-tabla"
+                              onClick={() => abrirEditarUsuario(usuario)}
+                            >
+                              ✏️ Editar
+                            </button>
+
+                            <button
+                              className="admin2-btn-tabla"
+                              onClick={() => cambiarEstadoUsuario(usuario.id)}
+                              disabled={
+                                Number(usuario.id) === Number(usuarioActual?.id)
+                              }
+                            >
+                              {usuario.activo ? "Desactivar" : "Activar"}
+                            </button>
+
+                            {usuario.bloqueado && (
+                              <button
+                                className="admin2-btn-tabla"
+                                onClick={() => manejarDesbloqueo(usuario)}
+                              >
+                                🔓 Desbloquear
+                              </button>
+                            )}
+
+                            {usuario.sesionActiva &&
+                              Number(usuario.id) !== Number(usuarioActual?.id) && (
+                              <button
+                                className="admin2-btn-tabla peligro"
+                                onClick={() => manejarCerrarSesionUsuario(usuario)}
+                              >
+                                🚪 Cerrar sesión
+                              </button>
+                            )}
+
+                          </div>
                         </td>
 
                       </tr>
@@ -2055,19 +3251,99 @@ function Administrador({
             <Encabezado
               titulo="Reportes"
               ruta="REPORTES"
-              descripcion="Resumen operativo de ventas y productos."
+              descripcion="Cierre de ventas y cuadre por formas de pago."
             />
+
+
+            <section className="admin2-panel admin2-reportes-filtros">
+
+              <div className="admin2-reportes-filtros-campos">
+
+                <label>
+                  Desde
+
+                  <input
+                    type="date"
+                    value={reporteDesde}
+                    onChange={(event) =>
+                      setReporteDesde(
+                        event.target.value
+                      )
+                    }
+                  />
+
+                </label>
+
+
+                <label>
+                  Hasta
+
+                  <input
+                    type="date"
+                    value={reporteHasta}
+                    onChange={(event) =>
+                      setReporteHasta(
+                        event.target.value
+                      )
+                    }
+                  />
+
+                </label>
+
+              </div>
+
+
+              <div className="admin2-reportes-filtros-info">
+
+                <span>
+                  Ventas encontradas
+                </span>
+
+                <strong>
+                  {resumenReporte.ventas}
+                </strong>
+
+              </div>
+
+
+              <button
+                type="button"
+                className="admin2-btn-principal admin2-btn-reporte"
+                onClick={
+                  imprimirCierreCompleto
+                }
+              >
+                🖨️ Imprimir cierre completo
+              </button>
+
+            </section>
 
 
             <div className="admin2-reportes-grid">
 
               <section className="admin2-panel">
 
-                <h2>
-                  Resumen de ventas
-                </h2>
+                <div className="admin2-reporte-cabecera">
+
+                  <h2>
+                    Resumen de ventas
+                  </h2>
+
+                  <button
+                    type="button"
+                    className="admin2-btn-reporte-secundario"
+                    onClick={
+                      imprimirCierreCompleto
+                    }
+                  >
+                    🖨️ Imprimir
+                  </button>
+
+                </div>
+
 
                 <div className="admin2-reporte-dato">
+
                   <span>
                     Total vendido
                   </span>
@@ -2075,24 +3351,30 @@ function Administrador({
                   <strong>
                     $
                     {
-                      resumen.totalVentas.toFixed(
+                      resumenReporte.totalVentas.toFixed(
                         2
                       )
                     }
                   </strong>
+
                 </div>
 
+
                 <div className="admin2-reporte-dato">
+
                   <span>
                     Ventas realizadas
                   </span>
 
                   <strong>
-                    {ventas.length}
+                    {resumenReporte.ventas}
                   </strong>
+
                 </div>
 
+
                 <div className="admin2-reporte-dato">
+
                   <span>
                     Ticket promedio
                   </span>
@@ -2100,11 +3382,12 @@ function Administrador({
                   <strong>
                     $
                     {
-                      resumen.ticketPromedio.toFixed(
+                      resumenReporte.ticketPromedio.toFixed(
                         2
                       )
                     }
                   </strong>
+
                 </div>
 
               </section>
@@ -2112,43 +3395,150 @@ function Administrador({
 
               <section className="admin2-panel">
 
-                <h2>
-                  Formas de pago
-                </h2>
+                <div className="admin2-reporte-cabecera">
 
-                <div className="admin2-reporte-dato">
-                  <span>
-                    Efectivo
-                  </span>
+                  <h2>
+                    Formas de pago
+                  </h2>
 
-                  <strong>
-                    $
-                    {
-                      resumen.ventasEfectivo.toFixed(
-                        2
-                      )
-                    }
-                  </strong>
                 </div>
 
-                <div className="admin2-reporte-dato">
-                  <span>
-                    Transferencia
-                  </span>
 
-                  <strong>
-                    $
-                    {
-                      resumen.ventasTransferencia.toFixed(
-                        2
-                      )
+                <div className="admin2-reporte-forma">
+
+                  <div className="admin2-reporte-dato">
+
+                    <span>
+                      Efectivo
+                    </span>
+
+                    <strong>
+                      $
+                      {
+                        resumenReporte.totalEfectivo.toFixed(
+                          2
+                        )
+                      }
+                    </strong>
+
+                  </div>
+
+
+                  <button
+                    type="button"
+                    className="admin2-btn-reporte-secundario"
+                    onClick={
+                      imprimirEfectivo
                     }
-                  </strong>
+                  >
+                    🖨️ Imprimir efectivo
+                  </button>
+
+                </div>
+
+
+                <div className="admin2-reporte-forma">
+
+                  <div className="admin2-reporte-dato">
+
+                    <span>
+                      Transferencia
+                    </span>
+
+                    <strong>
+                      $
+                      {
+                        resumenReporte.totalTransferencias.toFixed(
+                          2
+                        )
+                      }
+                    </strong>
+
+                  </div>
+
+
+                  <button
+                    type="button"
+                    className="admin2-btn-reporte-secundario"
+                    onClick={
+                      imprimirTransferencias
+                    }
+                  >
+                    🖨️ Imprimir transferencias
+                  </button>
+
                 </div>
 
               </section>
 
             </div>
+
+
+            <section className="admin2-panel admin2-reporte-cuadre">
+
+              <h2>
+                Cuadre del período
+              </h2>
+
+
+              <div className="admin2-reporte-cuadre-grid">
+
+                <div>
+
+                  <span>
+                    Total ventas
+                  </span>
+
+                  <strong>
+                    $
+                    {
+                      resumenReporte.totalVentas.toFixed(
+                        2
+                      )
+                    }
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span>
+                    Efectivo de ventas
+                  </span>
+
+                  <strong>
+                    $
+                    {
+                      resumenReporte.totalEfectivo.toFixed(
+                        2
+                      )
+                    }
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span>
+                    Transferencias
+                  </span>
+
+                  <strong>
+                    $
+                    {
+                      resumenReporte.totalTransferencias.toFixed(
+                        2
+                      )
+                    }
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </section>
 
           </>
 
@@ -2259,6 +3649,41 @@ function Administrador({
                   />
                 </label>
 
+
+                <label>
+                  Número de mesas
+                  <input
+                    type="number"
+                    min="1"
+                    max="200"
+                    value={formConfiguracion.numeroMesas}
+                    onChange={(event) =>
+                      setFormConfiguracion({
+                        ...formConfiguracion,
+                        numeroMesas: event.target.value
+                      })
+                    }
+                  />
+                </label>
+
+
+                <label>
+                  IVA (%)
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={formConfiguracion.ivaPorcentaje}
+                    onChange={(event) =>
+                      setFormConfiguracion({
+                        ...formConfiguracion,
+                        ivaPorcentaje: event.target.value
+                      })
+                    }
+                  />
+                </label>
+
               </div>
 
 
@@ -2352,22 +3777,31 @@ function Administrador({
               </label>
 
 
-              <label>
-                Icono
-                <input
-                  value={
-                    formProducto.icono
-                  }
-                  onChange={(event) =>
-                    setFormProducto({
-                      ...formProducto,
-                      icono:
-                        event.target.value
-                    })
-                  }
-                  placeholder="🍽️"
-                />
-              </label>
+              <div className="admin2-campo-ancho">
+                <label>Icono</label>
+
+                <div className="admin2-iconos-grid">
+                  {iconosProducto.map((icono) => (
+                    <button
+                      key={icono}
+                      type="button"
+                      className={
+                        formProducto.icono === icono
+                          ? "admin2-icono-opcion seleccionado"
+                          : "admin2-icono-opcion"
+                      }
+                      onClick={() =>
+                        setFormProducto({
+                          ...formProducto,
+                          icono
+                        })
+                      }
+                    >
+                      {icono}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
 
               <label>
@@ -2474,7 +3908,9 @@ function Administrador({
             </span>
 
             <h2>
-              Nuevo usuario
+              {usuarioEditando
+                ? "Editar usuario"
+                : "Nuevo usuario"}
             </h2>
 
 
@@ -2515,18 +3951,22 @@ function Administrador({
 
 
               <label>
-                Contraseña
+                {usuarioEditando
+                  ? "Nueva contraseña"
+                  : "Contraseña"}
                 <input
                   type="password"
-                  value={
-                    formUsuario.clave
-                  }
+                  value={formUsuario.clave}
                   onChange={(event) =>
                     setFormUsuario({
                       ...formUsuario,
-                      clave:
-                        event.target.value
+                      clave: event.target.value
                     })
+                  }
+                  placeholder={
+                    usuarioEditando
+                      ? "Dejar vacío para conservar la actual"
+                      : "Mínimo 8 caracteres"
                   }
                 />
               </label>
@@ -2572,7 +4012,9 @@ function Administrador({
               className="admin2-btn-principal admin2-btn-completo"
               onClick={guardarUsuario}
             >
-              ✓ Crear usuario
+              {usuarioEditando
+                ? "✓ Guardar cambios"
+                : "✓ Crear usuario"}
             </button>
 
           </div>

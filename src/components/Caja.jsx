@@ -4,6 +4,9 @@ function Caja({
   mesa,
   pedido,
   ventas = [],
+  cuentasPendientes = [],
+  seleccionarCuenta,
+  usuarioActual,
   ultimaVenta,
   limpiarUltimaVenta,
   finalizarCobro,
@@ -142,7 +145,7 @@ const finalizarPago = () => {
      CONFIRMAR COBRO
   ================================================== */
 
-  const confirmarCobro = () => {
+  const confirmarCobro = async () => {
 
     if (!metodoPago) {
       alert("Seleccione un método de pago.");
@@ -206,7 +209,7 @@ const finalizarPago = () => {
 
     setProcesando(true);
 
-    cobrarPedido({
+    const cobrado = await cobrarPedido({
       metodoPago,
       total,
 
@@ -244,6 +247,10 @@ const finalizarPago = () => {
           ? referencia.trim()
           : null
     });
+
+    if (!cobrado) {
+      setProcesando(false);
+    }
   };
 
 
@@ -272,12 +279,27 @@ const finalizarPago = () => {
 
   const totalVenta = Number(venta.total) || 0;
 
-  const subtotal15 = totalVenta / 1.15;
+  const ivaPorcentaje =
+    Number(venta.ivaPorcentaje || 0);
+
+  const subtotal15 =
+    ivaPorcentaje > 0
+      ? Number(
+          venta.subtotalSinIva ||
+          totalVenta / (1 + ivaPorcentaje / 100)
+        )
+      : totalVenta;
 
   const iva15 =
-    totalVenta - subtotal15;
+    ivaPorcentaje > 0
+      ? Number(
+          venta.ivaValor ||
+          totalVenta - subtotal15
+        )
+      : 0;
 
-  const subtotal0 = 0;
+  const subtotal0 =
+    ivaPorcentaje > 0 ? 0 : totalVenta;
 
   const descuento = 0;
 
@@ -300,7 +322,7 @@ const finalizarPago = () => {
 
 
   const datosClienteHTML =
-    cliente.tipo === "datos"
+    ["datos", "cliente"].includes(cliente.tipo)
       ? `
           <div>
             <strong>Cliente:</strong>
@@ -756,7 +778,7 @@ const finalizarPago = () => {
           <div class="fila">
 
             <span>
-              Subtotal 15%
+              Subtotal ${ivaPorcentaje}%
             </span>
 
             <span>
@@ -808,7 +830,7 @@ const finalizarPago = () => {
           <div class="fila">
 
             <span>
-              IVA 15%
+              IVA ${ivaPorcentaje}%
             </span>
 
             <span>
@@ -962,13 +984,18 @@ const finalizarPago = () => {
         <div className="caja-usuario">
 
           <div className="caja-avatar">
-            AO
+            {(usuarioActual?.nombreCompleto || "Caja")
+              .split(" ")
+              .slice(0, 2)
+              .map((parte) => parte[0])
+              .join("")
+              .toUpperCase()}
           </div>
 
           <div>
 
             <strong>
-              Alex Oña
+              {usuarioActual?.nombreCompleto || "Caja"}
             </strong>
 
             <span>
@@ -1140,6 +1167,30 @@ const finalizarPago = () => {
   </div>
 
 </div>
+
+
+            {cuentasPendientes.length > 0 && (
+              <div className="caja-cuentas-pendientes">
+                <span className="caja-cuentas-titulo">Cuentas pendientes</span>
+                <div className="caja-cuentas-lista">
+                  {cuentasPendientes.map((cuenta) => (
+                    <button
+                      type="button"
+                      key={cuenta.pedidoId}
+                      className={
+                        Number(mesa) === Number(cuenta.mesaNumero)
+                          ? "caja-cuenta-pendiente activa"
+                          : "caja-cuenta-pendiente"
+                      }
+                      onClick={() => seleccionarCuenta?.(cuenta)}
+                    >
+                      <strong>Mesa {cuenta.mesaNumero}</strong>
+                      <span>${Number(cuenta.total || 0).toFixed(2)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
 
             {pedido.length === 0 ? (

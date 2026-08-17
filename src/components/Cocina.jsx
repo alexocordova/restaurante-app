@@ -1,251 +1,240 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function Cocina({
-  pedido,
-  mesa,
-  estadoPedido,
-  setEstadoPedido,
-  estadoProductos,
-  setEstadoProductos,
-  cerrarSesion,
-  volverMesero,
-
-  /* DISPONIBILIDAD OPERATIVA */
+  datosMesas = {},
+  estadoMesas = {},
+  iniciarPreparacionMesa,
+  marcarProductoListoMesa,
   productos = [],
   menuDia = {},
+  historialCocina = [],
   cambiarDisponibilidadProducto,
-  cambiarDisponibilidadMenuDia
+  cambiarDisponibilidadMenuDia,
+  cerrarSesion,
+  volverMesero,
+  usuarioActual
 }) {
 
-  /*
-    Vista principal de Cocina.
+  /* ==================================================
+     VISTA ACTUAL DE COCINA
+  ================================================== */
 
-    "pedidos" mantiene libre el espacio para trabajar
-    con los pedidos y mesas.
-
-    "productos" abre únicamente el control operativo
-    de productos disponibles o agotados.
-  */
   const [vistaCocina, setVistaCocina] =
-    useState("pedidos");
+    useState("nuevos");
 
 
   /* ==================================================
-     INFORMACIÓN GENERAL DEL PEDIDO
+     PEDIDOS ACTIVOS DE TODAS LAS MESAS
   ================================================== */
 
-  const totalProductos = pedido.reduce(
-    (acumulador, item) =>
-      acumulador + item.cantidad,
-    0
-  );
+  const pedidosActivos = Object.entries(
+    datosMesas
+  )
+    .map(([numeroMesa, datos]) => ({
+      numeroMesa: Number(numeroMesa),
+      ...datos
+    }))
+    .filter(
+      (datos) =>
+        datos.pedidoEnviado === true &&
+        Array.isArray(datos.pedido) &&
+        datos.pedido.length > 0 &&
 
-  const horaActual = new Date().toLocaleTimeString(
-    "es-EC",
-    {
-      hour: "2-digit",
-      minute: "2-digit"
-    }
-  );
+        /*
+          Cocina ignora mesas que tienen únicamente
+          productos de entrega directa.
+        */
+        datos.pedido.some(
+          (item) =>
+            item.requiereCocina !==
+            false
+        ) &&
 
-  /* ==================================================
-     CONTROL DEL ESTADO GENERAL
-  ================================================== */
-
-  useEffect(() => {
-
-    if (
-      pedido.length > 0 &&
-      !["nuevo", "preparando", "listo"].includes(
-        estadoPedido
-      )
-    ) {
-      setEstadoPedido("nuevo");
-    }
-
-  }, [
-    pedido,
-    estadoPedido,
-    setEstadoPedido
-  ]);
-
-
-  /* ==================================================
-     INICIAR PREPARACIÓN
-  ================================================== */
-
-  /*
-    El botón general inicia únicamente los productos
-    que todavía están pendientes.
-
-    Los productos listos o entregados conservan
-    su estado.
-  */
-
-  const iniciarPreparacion = () => {
-
-    setEstadoPedido("preparando");
-
-    setEstadoProductos((estadosAnteriores) => {
-
-      const nuevosEstados = {
-        ...estadosAnteriores
-      };
-
-      pedido.forEach((item) => {
-
-        const claveEstado =
-          item.estadoKey || item.nombre;
-
-        const estadoActual =
-          estadosAnteriores[claveEstado] ||
-          "pendiente";
-
-        if (estadoActual === "pendiente") {
-          nuevosEstados[claveEstado] =
-            "preparando";
-        }
-
-      });
-
-      return nuevosEstados;
-
-    });
-  };
-
-
-  /* ==================================================
-     MARCAR PRODUCTO INDIVIDUAL COMO LISTO
-  ================================================== */
-
-  const marcarProductoListo = (
-    claveProducto
-  ) => {
-
-    setEstadoProductos(
-      (estadosAnteriores) => ({
-        ...estadosAnteriores,
-        [claveProducto]: "listo"
-      })
+        estadoMesas[datos.numeroMesa] !==
+          "disponible" &&
+        estadoMesas[datos.numeroMesa] !==
+          "cuenta"
+    )
+    .sort(
+      (a, b) =>
+        (a.enviadoEn || 0) -
+        (b.enviadoEn || 0)
     );
 
-  };
 
+  /*
+    Una misma mesa puede tener productos en diferentes
+    momentos.
 
-  /* ==================================================
-     COMPROBAR SI TODO EL PEDIDO ESTÁ TERMINADO
-  ================================================== */
+    Ejemplo:
+    - Hamburguesa = listo
+    - Pizza = listo
+    - Churrasco adicional = pendiente
 
-  useEffect(() => {
+    En ese caso Mesa 1 aparece en PEDIDOS NUEVOS por
+    el Churrasco. Después de iniciar ese producto,
+    desaparece de Nuevos y continúa en Preparación.
+  */
 
-    if (pedido.length === 0) {
-      return;
-    }
-
-    const todosListos = pedido.every(
+  const mesaTieneEstado = (
+    datos,
+    estadoBuscado
+  ) =>
+    datos.pedido.some(
       (item) => {
 
-        const claveEstado =
-          item.estadoKey || item.nombre;
+        /*
+          Los productos directos pertenecen al Mesero,
+          no al flujo de Cocina.
+        */
+        if (
+          item.requiereCocina === false
+        ) {
+          return false;
+        }
+
+
+        const clave =
+          item.estadoKey ||
+          item.nombre;
 
         const estado =
-          estadoProductos[claveEstado];
+          datos.estadoProductos?.[
+            clave
+          ] || "pendiente";
 
         return (
-          estado === "listo" ||
-          estado === "retirado"
+          estado === estadoBuscado
         );
+
       }
     );
 
-    if (
-      todosListos &&
-      estadoPedido !== "listo"
-    ) {
-      setEstadoPedido("listo");
-    }
 
-  }, [
-    estadoProductos,
-    pedido,
-    estadoPedido,
-    setEstadoPedido
-  ]);
+  const mesaEstaTotalmenteLista = (
+    datos
+  ) => {
 
-
-  /* ==================================================
-     PRODUCTOS TERMINADOS
-  ================================================== */
-
-  const productosListos = pedido.filter(
-    (item) => {
-
-      const clave =
-        item.estadoKey || item.nombre;
-
-      const estado =
-        estadoProductos[clave];
-
-      return (
-        estado === "listo" ||
-        estado === "retirado"
+    const productosDeCocina =
+      datos.pedido.filter(
+        (item) =>
+          item.requiereCocina !==
+          false
       );
 
+
+    return (
+      productosDeCocina.length > 0 &&
+      productosDeCocina.every(
+        (item) => {
+
+          const clave =
+            item.estadoKey ||
+            item.nombre;
+
+          const estado =
+            datos.estadoProductos?.[
+              clave
+            ] || "pendiente";
+
+          return (
+            estado === "listo" ||
+            estado === "retirado"
+          );
+
+        }
+      )
+    );
+
+  };
+
+
+  const pedidosNuevos =
+    pedidosActivos.filter(
+      (datos) =>
+        mesaTieneEstado(
+          datos,
+          "pendiente"
+        )
+    );
+
+
+  const pedidosPreparando =
+    pedidosActivos.filter(
+      (datos) =>
+        mesaTieneEstado(
+          datos,
+          "preparando"
+        )
+    );
+
+
+  const pedidosListos =
+    pedidosActivos.filter(
+      (datos) =>
+        mesaEstaTotalmenteLista(
+          datos
+        )
+    );
+
+
+  const pedidosSegunVista = (() => {
+
+    if (vistaCocina === "nuevos") {
+      return pedidosNuevos;
     }
-  ).length;
 
+    if (vistaCocina === "preparando") {
+      return pedidosPreparando;
+    }
 
-  /* ==================================================
-     PORCENTAJE DE AVANCE
-  ================================================== */
+    if (vistaCocina === "listos") {
+      return pedidosListos;
+    }
 
-  const porcentajeAvance =
-    pedido.length === 0
-      ? 0
-      : Math.round(
-          (productosListos /
-            pedido.length) *
-            100
-        );
+    return [];
+
+  })();
 
 
   /* ==================================================
      DISPONIBILIDAD DE PRODUCTOS
-
-     Cocina puede informar en el momento que un producto
-     se termina o vuelve a estar disponible.
-
-     Se muestran únicamente productos activos que requieren
-     preparación en cocina. El Almuerzo se controla aparte
-     mediante las opciones del menú del día.
   ================================================== */
 
-  const productosCocina = productos.filter(
-    (producto) =>
-      producto.activo !== false &&
-      producto.requiereCocina !== false &&
-      !producto.nombre
-        .toLowerCase()
-        .includes("almuerzo")
-  );
+  const productosCocina =
+    productos.filter(
+      (producto) =>
+        producto.activo !== false &&
+        producto.requiereCocina !==
+          false &&
+        !producto.nombre
+          .toLowerCase()
+          .includes("almuerzo")
+    );
 
 
   const opcionesMenuDia = [
 
     {
       tipo: "Sopa",
-      nombre: menuDia?.sopa1 || "",
-      campo: "sopa1Disponible",
+      nombre:
+        menuDia?.sopa1 || "",
+      campo:
+        "sopa1Disponible",
       disponible:
-        menuDia?.sopa1Disponible !== false
+        menuDia?.sopa1Disponible !==
+        false
     },
 
     {
       tipo: "Sopa",
-      nombre: menuDia?.sopa2 || "",
-      campo: "sopa2Disponible",
+      nombre:
+        menuDia?.sopa2 || "",
+      campo:
+        "sopa2Disponible",
       disponible:
-        menuDia?.sopa2Disponible !== false
+        menuDia?.sopa2Disponible !==
+        false
     },
 
     {
@@ -255,7 +244,8 @@ function Cocina({
       campo:
         "platoPrincipal1Disponible",
       disponible:
-        menuDia?.platoPrincipal1Disponible !==
+        menuDia
+          ?.platoPrincipal1Disponible !==
         false
     },
 
@@ -266,7 +256,8 @@ function Cocina({
       campo:
         "platoPrincipal2Disponible",
       disponible:
-        menuDia?.platoPrincipal2Disponible !==
+        menuDia
+          ?.platoPrincipal2Disponible !==
         false
     }
 
@@ -276,45 +267,721 @@ function Cocina({
   );
 
 
-  const cambiarProductoDesdeCocina = (
-    nombreProducto
+  /* ==================================================
+     FUNCIONES AUXILIARES
+  ================================================== */
+
+  const obtenerClaveEstado = (
+    item
+  ) =>
+    item.estadoKey ||
+    item.nombre;
+
+
+  const obtenerEstadoProducto = (
+    datosMesa,
+    item
   ) => {
 
-    if (!cambiarDisponibilidadProducto) {
-      return;
-    }
+    const clave =
+      obtenerClaveEstado(item);
 
-    cambiarDisponibilidadProducto(
-      nombreProducto
+    return (
+      datosMesa.estadoProductos?.[
+        clave
+      ] || "pendiente"
     );
 
   };
 
 
-  const cambiarOpcionMenuDesdeCocina = (
-    campoDisponibilidad
+  const contarProductosListos = (
+    datosMesa
+  ) =>
+    datosMesa.pedido.filter(
+      (item) => {
+
+        const estado =
+          obtenerEstadoProducto(
+            datosMesa,
+            item
+          );
+
+        return (
+          estado === "listo" ||
+          estado === "retirado"
+        );
+
+      }
+    ).length;
+
+
+  const calcularPorcentaje = (
+    datosMesa
   ) => {
 
-    if (!cambiarDisponibilidadMenuDia) {
-      return;
+    if (
+      datosMesa.pedido.length === 0
+    ) {
+      return 0;
     }
 
-    cambiarDisponibilidadMenuDia(
-      campoDisponibilidad
+    return Math.round(
+      (
+        contarProductosListos(
+          datosMesa
+        ) /
+        datosMesa.pedido.length
+      ) *
+        100
     );
 
   };
 
+
+  const tituloAlmuerzo = (
+    item
+  ) => {
+
+    if (
+      item.tipoAlmuerzo ===
+      "completo"
+    ) {
+      return "Almuerzo completo";
+    }
+
+    if (
+      item.tipoAlmuerzo ===
+      "solo_sopa"
+    ) {
+      return "Solo sopa";
+    }
+
+    if (
+      item.tipoAlmuerzo ===
+      "solo_segundo"
+    ) {
+      return "Solo segundo";
+    }
+
+    return item.nombre;
+
+  };
+
+
+  const textoEstadoPedido = (
+    estado
+  ) => {
+
+    if (estado === "nuevo") {
+      return "Pedido nuevo";
+    }
+
+    if (
+      estado === "preparando"
+    ) {
+      return "En preparación";
+    }
+
+    if (estado === "listo") {
+      return "Pedido listo";
+    }
+
+    return estado;
+
+  };
+
+
+  const cambiarProducto =
+    (nombreProducto) => {
+
+      if (
+        cambiarDisponibilidadProducto
+      ) {
+        cambiarDisponibilidadProducto(
+          nombreProducto
+        );
+      }
+
+    };
+
+
+  const cambiarOpcionMenu =
+    (campo) => {
+
+      if (
+        cambiarDisponibilidadMenuDia
+      ) {
+        cambiarDisponibilidadMenuDia(
+          campo
+        );
+      }
+
+    };
+
+
+  /* ==================================================
+     TARJETA DE UNA MESA
+  ================================================== */
+
+  const renderPedidoMesa = (
+    datosMesa
+  ) => {
+
+    /*
+      Cada bandeja muestra solamente los productos
+      que le corresponden.
+
+      PEDIDOS NUEVOS:
+      únicamente productos pendientes.
+
+      EN PREPARACIÓN:
+      productos que ya fueron iniciados, listos o
+      retirados. Los adicionales pendientes no se
+      mezclan aquí hasta que Cocina los acepte.
+
+      LISTOS:
+      se muestra el pedido completo.
+    */
+    const productosVisibles =
+      datosMesa.pedido.filter(
+        (item) => {
+
+          /*
+            Jugo, agua, postre directo, gaseosa, etc.
+            nunca aparecen en Cocina.
+          */
+          if (
+            item.requiereCocina === false
+          ) {
+            return false;
+          }
+
+
+          const estado =
+            obtenerEstadoProducto(
+              datosMesa,
+              item
+            );
+
+
+          if (
+            vistaCocina === "nuevos"
+          ) {
+            return (
+              estado === "pendiente"
+            );
+          }
+
+
+          if (
+            vistaCocina ===
+            "preparando"
+          ) {
+            return (
+              estado ===
+                "preparando" ||
+              estado === "listo" ||
+              estado === "retirado"
+            );
+          }
+
+
+          return true;
+
+        }
+      );
+
+
+    const productosListos =
+      productosVisibles.filter(
+        (item) => {
+
+          const estado =
+            obtenerEstadoProducto(
+              datosMesa,
+              item
+            );
+
+          return (
+            estado === "listo" ||
+            estado === "retirado"
+          );
+
+        }
+      ).length;
+
+
+    const porcentaje =
+      productosVisibles.length === 0
+        ? 0
+        : Math.round(
+            (
+              productosListos /
+              productosVisibles.length
+            ) *
+              100
+          );
+
+
+    const adicionales =
+      productosVisibles.filter(
+        (item) =>
+          item.esAdicional
+      ).length;
+
+
+    /*
+      El estado visual depende de la bandeja.
+      Una Mesa 1 que ya estaba preparando puede volver
+      a aparecer en NUEVOS cuando llegue un adicional.
+    */
+    const estadoVisual =
+      vistaCocina === "nuevos"
+        ? "nuevo"
+        : vistaCocina ===
+          "preparando"
+          ? "preparando"
+          : "listo";
+
+
+    const textoResumen =
+      vistaCocina === "nuevos"
+        ? productosVisibles.length === 1
+          ? "producto nuevo"
+          : "productos nuevos"
+        : "productos";
+
+
+    return (
+
+      <article
+        className="cocina-mesa-card"
+        key={datosMesa.numeroMesa}
+      >
+
+
+        {/* CABECERA */}
+
+        <div className="cocina-mesa-cabecera">
+
+          <div>
+
+            <span className="cocina-mesa-etiqueta">
+              MESA
+            </span>
+
+            <h2>
+              {datosMesa.numeroMesa}
+            </h2>
+
+          </div>
+
+
+          <div className="cocina-mesa-cabecera-derecha">
+
+            <span
+              className={
+                `cocina-mesa-estado ` +
+                `estado-${estadoVisual}`
+              }
+            >
+              {
+                textoEstadoPedido(
+                  estadoVisual
+                )
+              }
+            </span>
+
+            <small>
+              {datosMesa.horaEnvio
+                ? `Recibido ${datosMesa.horaEnvio}`
+                : "Pedido recibido"}
+            </small>
+
+          </div>
+
+        </div>
+
+
+        {/* RESUMEN */}
+
+        <div className="cocina-mesa-resumen">
+
+          <span>
+            <b>
+              {productosVisibles.length}
+            </b>{" "}
+            {textoResumen}
+          </span>
+
+
+          {
+            vistaCocina !== "nuevos" && (
+
+              <span>
+                <b>
+                  {productosListos}
+                </b>
+                /
+                {
+                  productosVisibles.length
+                }{" "}
+                listos
+              </span>
+
+            )
+          }
+
+
+          {adicionales > 0 && (
+
+            <span className="cocina-adicional-resumen">
+              🚨 {adicionales} adicional
+              {adicionales > 1
+                ? "es"
+                : ""}
+            </span>
+
+          )}
+
+        </div>
+
+
+        {/* PROGRESO */}
+
+        {
+          vistaCocina !== "nuevos" && (
+
+            <div className="cocina-mesa-progreso">
+
+              <div
+                style={{
+                  width:
+                    `${porcentaje}%`
+                }}
+              />
+
+            </div>
+
+          )
+        }
+
+
+        {/* PRODUCTOS */}
+
+        <div className="cocina-mesa-productos">
+
+          {productosVisibles.map(
+            (item, index) => {
+
+              const claveEstado =
+                obtenerClaveEstado(
+                  item
+                );
+
+              const estadoProducto =
+                obtenerEstadoProducto(
+                  datosMesa,
+                  item
+                );
+
+
+              return (
+
+                <div
+                  className={
+                    `cocina-mesa-producto ` +
+                    `producto-${estadoProducto}`
+                  }
+                  key={
+                    item.estadoKey ||
+                    `${item.nombre}-${index}`
+                  }
+                >
+
+
+                  <div className="cocina-mesa-producto-cantidad">
+                    {item.cantidad}
+                  </div>
+
+
+                  <div className="cocina-mesa-producto-info">
+
+                    <div className="cocina-mesa-producto-titulo">
+
+                      <span>
+                        {item.icono}
+                      </span>
+
+                      <strong>
+                        {
+                          tituloAlmuerzo(
+                            item
+                          )
+                        }
+                      </strong>
+
+                    </div>
+
+
+                    {/* DETALLE DEL ALMUERZO */}
+
+                    {item.seleccionMenu && (
+
+                      <div className="cocina-almuerzo-detalle">
+
+                        {
+                          item.seleccionMenu
+                            .sopa && (
+                            <span>
+                              🥣{" "}
+                              {
+                                item
+                                  .seleccionMenu
+                                  .sopa
+                              }
+                            </span>
+                          )
+                        }
+
+                        {
+                          item.seleccionMenu
+                            .platoPrincipal && (
+                            <span>
+                              🍛{" "}
+                              {
+                                item
+                                  .seleccionMenu
+                                  .platoPrincipal
+                              }
+                            </span>
+                          )
+                        }
+
+                        {
+                          item.seleccionMenu
+                            .bebida && (
+                            <span>
+                              🧃{" "}
+                              {
+                                item
+                                  .seleccionMenu
+                                  .bebida
+                              }
+                            </span>
+                          )
+                        }
+
+                        {
+                          item.seleccionMenu
+                            .postre && (
+                            <span>
+                              🍰{" "}
+                              {
+                                item
+                                  .seleccionMenu
+                                  .postre
+                              }
+                            </span>
+                          )
+                        }
+
+                      </div>
+
+                    )}
+
+
+                    {item.esAdicional && (
+
+                      <span className="cocina-producto-adicional">
+                        🚨 ADICIONAL
+                      </span>
+
+                    )}
+
+
+                    {item.observacion && (
+
+                      <div className="cocina-producto-observacion">
+
+                        <b>
+                          📝
+                        </b>
+
+                        <span>
+                          {item.observacion}
+                        </span>
+
+                      </div>
+
+                    )}
+
+
+                    <span
+                      className={
+                        `cocina-producto-estado ` +
+                        `estado-${estadoProducto}`
+                      }
+                    >
+
+                      {
+                        estadoProducto ===
+                          "pendiente" &&
+                        "⏳ Pendiente"
+                      }
+
+                      {
+                        estadoProducto ===
+                          "preparando" &&
+                        "👨‍🍳 Preparando"
+                      }
+
+                      {
+                        estadoProducto ===
+                          "listo" &&
+                        "✅ Listo"
+                      }
+
+                      {
+                        estadoProducto ===
+                          "retirado" &&
+                        "🛎️ Entregado"
+                      }
+
+                    </span>
+
+                  </div>
+
+
+                  <div className="cocina-mesa-producto-accion">
+
+                    {
+                      estadoProducto ===
+                        "preparando" && (
+
+                        <button
+                          type="button"
+                          className="btn-producto-listo"
+                          onClick={() =>
+                            marcarProductoListoMesa(
+                              datosMesa.numeroMesa,
+                              claveEstado
+                            )
+                          }
+                        >
+                          ✅ Listo
+                        </button>
+
+                      )
+                    }
+
+
+                    {
+                      estadoProducto ===
+                        "pendiente" && (
+
+                        <small>
+                          Esperando inicio
+                        </small>
+
+                      )
+                    }
+
+
+                    {
+                      estadoProducto ===
+                        "listo" && (
+
+                        <small className="cocina-espera-retiro">
+                          Esperando mesero
+                        </small>
+
+                      )
+                    }
+
+
+                    {
+                      estadoProducto ===
+                        "retirado" && (
+
+                        <small className="cocina-entregado">
+                          Entregado
+                        </small>
+
+                      )
+                    }
+
+                  </div>
+
+                </div>
+
+              );
+
+            }
+          )}
+
+        </div>
+
+
+        {/* ACCIÓN PARA PRODUCTOS NUEVOS */}
+
+        {
+          vistaCocina === "nuevos" &&
+          productosVisibles.length > 0 && (
+
+            <button
+              type="button"
+              className="cocina-iniciar-mesa"
+              onClick={() =>
+                iniciarPreparacionMesa(
+                  datosMesa.numeroMesa
+                )
+              }
+            >
+              {
+                adicionales > 0
+                  ? "👨‍🍳 Iniciar productos nuevos"
+                  : "👨‍🍳 Iniciar preparación"
+              }
+            </button>
+
+          )
+        }
+
+
+        {
+          vistaCocina === "listos" && (
+
+            <div className="cocina-mesa-lista-aviso">
+              ✅ Pedido completo. Esperando retiro del Mesero.
+            </div>
+
+          )
+        }
+
+      </article>
+
+    );
+
+  };
+
+
+  /* ==================================================
+     RENDER
+  ================================================== */
 
   return (
 
     <div className="despacho-layout">
 
+
       {/* ==================================================
-          SIDEBAR
+          MENÚ LATERAL
       ================================================== */}
 
       <aside className="despacho-sidebar">
+
 
         <div className="despacho-logo">
 
@@ -333,48 +1000,89 @@ function Cocina({
 
         <nav className="despacho-menu">
 
+
           <button
             className={
-              vistaCocina === "pedidos" &&
-              estadoPedido === "nuevo"
+              vistaCocina === "nuevos"
                 ? "despacho-opcion activa"
                 : "despacho-opcion"
             }
             onClick={() =>
-              setVistaCocina("pedidos")
+              setVistaCocina("nuevos")
             }
           >
-            🔔 Pedidos nuevos
+            <span>
+              🔔 Pedidos nuevos
+            </span>
+
+            {
+              pedidosNuevos.length >
+                0 && (
+                <b className="cocina-menu-contador">
+                  {
+                    pedidosNuevos.length
+                  }
+                </b>
+              )
+            }
           </button>
 
 
           <button
             className={
-              vistaCocina === "pedidos" &&
-              estadoPedido === "preparando"
+              vistaCocina ===
+              "preparando"
                 ? "despacho-opcion activa"
                 : "despacho-opcion"
             }
             onClick={() =>
-              setVistaCocina("pedidos")
+              setVistaCocina(
+                "preparando"
+              )
             }
           >
-            👨‍🍳 En preparación
+            <span>
+              👨‍🍳 En preparación
+            </span>
+
+            {
+              pedidosPreparando.length >
+                0 && (
+                <b className="cocina-menu-contador">
+                  {
+                    pedidosPreparando
+                      .length
+                  }
+                </b>
+              )
+            }
           </button>
 
 
           <button
             className={
-              vistaCocina === "pedidos" &&
-              estadoPedido === "listo"
+              vistaCocina === "listos"
                 ? "despacho-opcion activa"
                 : "despacho-opcion"
             }
             onClick={() =>
-              setVistaCocina("pedidos")
+              setVistaCocina("listos")
             }
           >
-            ✅ Pedidos listos
+            <span>
+              ✅ Pedidos listos
+            </span>
+
+            {
+              pedidosListos.length >
+                0 && (
+                <b className="cocina-menu-contador">
+                  {
+                    pedidosListos.length
+                  }
+                </b>
+              )
+            }
           </button>
 
 
@@ -385,7 +1093,9 @@ function Cocina({
                 : "despacho-opcion"
             }
             onClick={() =>
-              setVistaCocina("productos")
+              setVistaCocina(
+                "productos"
+              )
             }
           >
             📦 Productos
@@ -393,9 +1103,15 @@ function Cocina({
 
 
           <button
-            className="despacho-opcion"
+            className={
+              vistaCocina === "historial"
+                ? "despacho-opcion activa"
+                : "despacho-opcion"
+            }
             onClick={() =>
-              setVistaCocina("pedidos")
+              setVistaCocina(
+                "historial"
+              )
             }
           >
             🕘 Historial
@@ -404,18 +1120,21 @@ function Cocina({
         </nav>
 
 
-        {/* USUARIO */}
-
         <div className="despacho-usuario">
 
           <div className="despacho-avatar">
-            AO
+            {(usuarioActual?.nombreCompleto || "Cocina")
+              .split(" ")
+              .slice(0, 2)
+              .map((parte) => parte[0])
+              .join("")
+              .toUpperCase()}
           </div>
 
           <div>
 
             <strong>
-              Alex Oña
+              {usuarioActual?.nombreCompleto || "Cocina"}
             </strong>
 
             <span>
@@ -426,8 +1145,6 @@ function Cocina({
 
         </div>
 
-
-        {/* BOTÓN TEMPORAL PARA REGRESAR AL MESERO */}
 
         {volverMesero && (
 
@@ -441,8 +1158,6 @@ function Cocina({
         )}
 
 
-        {/* CERRAR SESIÓN */}
-
         <button
           className="despacho-cerrar"
           onClick={cerrarSesion}
@@ -454,7 +1169,7 @@ function Cocina({
 
 
       {/* ==================================================
-          CONTENIDO PRINCIPAL
+          CONTENIDO
       ================================================== */}
 
       <main className="despacho-contenido">
@@ -467,717 +1182,461 @@ function Cocina({
           <div>
 
             <p className="despacho-etiqueta">
+
               {
-                vistaCocina === "productos"
+                vistaCocina ===
+                  "productos"
                   ? "CONTROL DE DISPONIBILIDAD"
-                  : "CONTROL DE PEDIDOS"
+                  : vistaCocina ===
+                    "historial"
+                    ? "HISTORIAL DE COCINA"
+                    : "CONTROL DE PEDIDOS"
               }
+
             </p>
 
+
             <h1>
+
               {
-                vistaCocina === "productos"
+                vistaCocina ===
+                  "productos"
                   ? "Productos de Cocina"
-                  : "Despacho de Cocina"
+                  : vistaCocina ===
+                    "historial"
+                    ? "Historial"
+                    : "Despacho de Cocina"
               }
+
             </h1>
 
+
             <p>
+
               {
-                vistaCocina === "productos"
-                  ? "Marque únicamente los productos agotados o disponibles."
-                  : "Administre la preparación y entrega de los pedidos."
+                vistaCocina ===
+                  "productos"
+                  ? "Marque los productos agotados o disponibles."
+                  : vistaCocina ===
+                    "historial"
+                    ? "Los pedidos terminados se almacenarán aquí."
+                    : "Administre varias mesas desde una sola pantalla."
               }
+
             </p>
 
           </div>
 
 
-          {vistaCocina !== "productos" && (
+          {
+            ![
+              "productos",
+              "historial"
+            ].includes(
+              vistaCocina
+            ) && (
 
-            <div className="despacho-resumen-superior">
+              <div className="cocina-resumen-multimesa">
 
-              <div>
+                <div>
+                  <span>
+                    Nuevos
+                  </span>
+                  <strong>
+                    {
+                      pedidosNuevos
+                        .length
+                    }
+                  </strong>
+                </div>
 
-                <span>
-                  Mesa
-                </span>
+                <div>
+                  <span>
+                    Preparando
+                  </span>
+                  <strong>
+                    {
+                      pedidosPreparando
+                        .length
+                    }
+                  </strong>
+                </div>
 
-                <strong>
-                  {mesa || "-"}
-                </strong>
+                <div>
+                  <span>
+                    Listos
+                  </span>
+                  <strong>
+                    {
+                      pedidosListos
+                        .length
+                    }
+                  </strong>
+                </div>
 
               </div>
 
-
-              <div>
-
-                <span>
-                  Productos
-                </span>
-
-                <strong>
-                  {totalProductos}
-                </strong>
-
-              </div>
-
-
-              <div>
-
-                <span>
-                  Listos
-                </span>
-
-                <strong>
-                  {productosListos}/{pedido.length}
-                </strong>
-
-              </div>
-
-            </div>
-
-          )}
+            )
+          }
 
         </div>
 
 
-        {
-          vistaCocina === "productos" ? (
-
-            <>
         {/* ==================================================
-            DISPONIBILIDAD OPERATIVA
+            PEDIDOS MULTI-MESA
         ================================================== */}
 
-        <section className="cocina-disponibilidad">
+        {
+          [
+            "nuevos",
+            "preparando",
+            "listos"
+          ].includes(
+            vistaCocina
+          ) && (
 
-          <div className="cocina-disponibilidad-cabecera">
+            <>
 
-            <div>
+              {
+                pedidosSegunVista
+                  .length === 0 ? (
 
-              <span className="cocina-disponibilidad-etiqueta">
-                DISPONIBILIDAD
-              </span>
+                  <div className="despacho-vacio">
 
-              <h2>
-                Productos disponibles
-              </h2>
+                    <span>
+                      {
+                        vistaCocina ===
+                          "nuevos"
+                          ? "🔔"
+                          : vistaCocina ===
+                            "preparando"
+                            ? "👨‍🍳"
+                            : "✅"
+                      }
+                    </span>
 
-              <p>
-                Marque como agotado cuando Cocina ya no pueda
-                preparar un producto.
-              </p>
+                    <h2>
+                      No hay pedidos en esta sección
+                    </h2>
 
-            </div>
+                    <p>
+                      Los pedidos de las mesas aparecerán aquí automáticamente.
+                    </p>
 
-          </div>
+                  </div>
 
+                ) : (
 
-          <div className="cocina-disponibilidad-grid">
+                  <section className="cocina-mesas-masonry">
 
+                    {/*
+                      En monitor de Cocina usamos dos columnas
+                      independientes.
 
-            {/* PRODUCTOS GENERALES */}
+                      Así, si una mesa tiene muchos productos,
+                      no obliga a dejar un espacio vacío debajo
+                      de la tarjeta más pequeña de la otra columna.
+                    */}
 
-            <div className="cocina-disponibilidad-bloque">
+                    <div className="cocina-mesas-columna">
 
-              <h3>
-                🍔 Productos de cocina
-              </h3>
+                      {
+                        pedidosSegunVista
+                          .filter(
+                            (_, index) =>
+                              index % 2 === 0
+                          )
+                          .map(
+                            renderPedidoMesa
+                          )
+                      }
 
-
-              {productosCocina.length === 0 ? (
-
-                <div className="cocina-disponibilidad-vacio">
-                  No hay productos de cocina registrados.
-                </div>
-
-              ) : (
-
-                <div className="cocina-disponibilidad-lista">
-
-                  {productosCocina.map(
-                    (producto) => {
-
-                      const disponible =
-                        producto.disponible !== false;
-
-                      return (
-
-                        <div
-                          className="cocina-disponibilidad-item"
-                          key={producto.nombre}
-                        >
-
-                          <div>
-
-                            <span className="cocina-disponibilidad-icono">
-                              {producto.icono}
-                            </span>
-
-                            <strong>
-                              {producto.nombre}
-                            </strong>
-
-                          </div>
+                    </div>
 
 
-                          <button
-                            type="button"
-                            className={
-                              disponible
-                                ? "cocina-btn-disponibilidad disponible"
-                                : "cocina-btn-disponibilidad agotado"
-                            }
-                            onClick={() =>
-                              cambiarProductoDesdeCocina(
-                                producto.nombre
-                              )
-                            }
-                          >
-                            {
-                              disponible
-                                ? "🟢 Disponible"
-                                : "🔴 Agotado"
-                            }
-                          </button>
+                    <div className="cocina-mesas-columna">
 
-                        </div>
+                      {
+                        pedidosSegunVista
+                          .filter(
+                            (_, index) =>
+                              index % 2 !== 0
+                          )
+                          .map(
+                            renderPedidoMesa
+                          )
+                      }
 
-                      );
+                    </div>
 
-                    }
-                  )}
+                  </section>
 
-                </div>
+                )
+              }
 
-              )}
+            </>
 
-            </div>
+          )
+        }
 
 
-            {/* MENÚ DEL DÍA */}
+        {/* ==================================================
+            PRODUCTOS / DISPONIBILIDAD
+        ================================================== */}
 
-            <div className="cocina-disponibilidad-bloque">
+        {
+          vistaCocina ===
+            "productos" && (
 
-              <div className="cocina-menu-dia-titulo">
+            <section className="cocina-disponibilidad">
 
-                <h3>
-                  🍽️ Menú del día
-                </h3>
 
-                <small>
+              <div className="cocina-disponibilidad-grid">
+
+
+                {/* PRODUCTOS GENERALES */}
+
+                <div className="cocina-disponibilidad-bloque">
+
+                  <h3>
+                    🍔 Productos de cocina
+                  </h3>
+
+
                   {
-                    menuDia?.fecha ||
-                    "Sin fecha"
-                  }
-                </small>
+                    productosCocina.length ===
+                      0 ? (
 
-              </div>
+                      <div className="cocina-disponibilidad-vacio">
+                        No hay productos de cocina registrados.
+                      </div>
+
+                    ) : (
+
+                      <div className="cocina-disponibilidad-lista">
+
+                        {
+                          productosCocina.map(
+                            (producto) => {
+
+                              const disponible =
+                                producto.disponible !==
+                                false;
+
+                              return (
+
+                                <div
+                                  className="cocina-disponibilidad-item"
+                                  key={producto.nombre}
+                                >
+
+                                  <div>
+
+                                    <span className="cocina-disponibilidad-icono">
+                                      {producto.icono}
+                                    </span>
+
+                                    <strong>
+                                      {producto.nombre}
+                                    </strong>
+
+                                  </div>
 
 
-              {opcionesMenuDia.length === 0 ? (
+                                  <button
+                                    type="button"
+                                    className={
+                                      disponible
+                                        ? "cocina-btn-disponibilidad disponible"
+                                        : "cocina-btn-disponibilidad agotado"
+                                    }
+                                    onClick={() =>
+                                      cambiarProducto(
+                                        producto.nombre
+                                      )
+                                    }
+                                  >
+                                    {
+                                      disponible
+                                        ? "🟢 Disponible"
+                                        : "🔴 Agotado"
+                                    }
+                                  </button>
 
-                <div className="cocina-disponibilidad-vacio">
-                  El Administrador todavía no ha registrado
-                  el menú del día.
-                </div>
+                                </div>
 
-              ) : (
+                              );
 
-                <div className="cocina-disponibilidad-lista">
-
-                  {opcionesMenuDia.map(
-                    (opcion) => (
-
-                      <div
-                        className="cocina-disponibilidad-item"
-                        key={
-                          `${opcion.tipo}-${opcion.nombre}`
+                            }
+                          )
                         }
-                      >
-
-                        <div className="cocina-opcion-menu-info">
-
-                          <small>
-                            {opcion.tipo}
-                          </small>
-
-                          <strong>
-                            {opcion.nombre}
-                          </strong>
-
-                        </div>
-
-
-                        <button
-                          type="button"
-                          className={
-                            opcion.disponible
-                              ? "cocina-btn-disponibilidad disponible"
-                              : "cocina-btn-disponibilidad agotado"
-                          }
-                          onClick={() =>
-                            cambiarOpcionMenuDesdeCocina(
-                              opcion.campo
-                            )
-                          }
-                        >
-                          {
-                            opcion.disponible
-                              ? "🟢 Disponible"
-                              : opcion.tipo === "Sopa"
-                                ? "🔴 Agotada"
-                                : "🔴 Agotado"
-                          }
-                        </button>
 
                       </div>
 
                     )
-                  )}
+                  }
 
                 </div>
 
-              )}
 
-            </div>
+                {/* MENÚ DEL DÍA */}
 
-          </div>
+                <div className="cocina-disponibilidad-bloque">
 
-        </section>
-            </>
+                  <div className="cocina-menu-dia-titulo">
 
-          ) : (
+                    <h3>
+                      🍽️ Menú del día
+                    </h3>
 
-            <>
-        {/* ==================================================
-            SIN PEDIDOS
-        ================================================== */}
-
-        {pedido.length === 0 ? (
-
-          <div className="despacho-vacio">
-
-            <span>
-              🔔
-            </span>
-
-            <h2>
-              No existen pedidos pendientes
-            </h2>
-
-            <p>
-              Los pedidos enviados por los meseros
-              aparecerán aquí.
-            </p>
-
-          </div>
-
-        ) : (
-
-          /* ==================================================
-             TARJETA DEL PEDIDO
-          ================================================== */
-
-          <section className="despacho-pedido-card">
-
-
-            {/* CABECERA */}
-
-            <div className="despacho-pedido-cabecera">
-
-              <div>
-
-                <span className="despacho-numero">
-                  Pedido #001
-                </span>
-
-                <h2>
-                  Mesa {mesa}
-                </h2>
-
-                <p>
-                  Recibido a las {horaActual}
-                </p>
-
-              </div>
-
-
-              <span
-                className={
-                  `despacho-estado estado-${estadoPedido}`
-                }
-              >
-
-                {estadoPedido === "nuevo" &&
-                  "Pedido nuevo"}
-
-                {estadoPedido === "preparando" &&
-                  "En preparación"}
-
-                {estadoPedido === "listo" &&
-                  "Pedido listo"}
-
-              </span>
-
-            </div>
-
-
-            {/* ==================================================
-                PROGRESO
-            ================================================== */}
-
-            <div className="despacho-progreso">
-
-              <div className="despacho-progreso-texto">
-
-                <span>
-                  Progreso del pedido
-                </span>
-
-                <strong>
-                  {productosListos} de{" "}
-                  {pedido.length} productos listos
-                </strong>
-
-              </div>
-
-
-              <div className="despacho-progreso-barra">
-
-                <div
-                  className="despacho-progreso-relleno"
-                  style={{
-                    width:
-                      `${porcentajeAvance}%`
-                  }}
-                />
-
-              </div>
-
-            </div>
-
-
-            {/* ==================================================
-                PRODUCTOS
-            ================================================== */}
-
-            <div className="despacho-productos">
-
-              {pedido.map((item, index) => {
-
-                /*
-                  Esta clave permite diferenciar:
-                  Hamburguesa original
-                  Hamburguesa adicional
-                */
-
-                const claveEstado =
-                  item.estadoKey ||
-                  item.nombre;
-
-
-                const estadoProducto =
-                  estadoProductos[claveEstado] ||
-                  "pendiente";
-
-
-                return (
-
-                  <div
-                    className={
-                      `despacho-producto producto-${estadoProducto}`
-                    }
-                    key={
-                      item.estadoKey ||
-                      `${item.nombre}-${index}`
-                    }
-                  >
-
-
-                    {/* CANTIDAD */}
-
-                    <div className="despacho-producto-cantidad">
-
-                      {item.cantidad}
-
-                    </div>
-
-
-                    {/* ICONO */}
-
-                    <div className="despacho-producto-icono">
-
-                      {item.icono}
-
-                    </div>
-
-
-                    {/* INFORMACIÓN */}
-
-                    <div className="despacho-producto-info">
-
-                      <strong>
-                        {item.nombre}
-                      </strong>
-
-
-                      {/* INDICA QUE ES UN ADICIONAL */}
-
-                      {item.esAdicional && (
-
-                        <span className="despacho-etiqueta-adicional">
-
-                          🚨 ADICIONAL - MESA {mesa}
-
-                        </span>
-
-                      )}
-
-
-                      <span>
-
-                        Cantidad solicitada:{" "}
-                        {item.cantidad}
-
-                      </span>
-
-
-                      {/* OBSERVACIÓN DEL MESERO */}
-
-                      {item.observacion && (
-
-                        <div className="despacho-producto-observacion">
-
-                          <strong>
-                            📝 Observación
-                          </strong>
-
-                          <p>
-                            {item.observacion}
-                          </p>
-
-                        </div>
-
-                      )}
-
-
-                      {/* ESTADO INDIVIDUAL */}
-
-                      <span
-                        className={
-                          `producto-estado estado-producto-${estadoProducto}`
-                        }
-                      >
-
-                        {estadoProducto ===
-                          "pendiente" &&
-                          "⏳ Pendiente"}
-
-
-                        {estadoProducto ===
-                          "preparando" &&
-                          "👨‍🍳 Preparando"}
-
-
-                        {estadoProducto ===
-                          "listo" &&
-                          "✅ Listo"}
-
-
-                        {estadoProducto ===
-                          "retirado" &&
-                          "🛎️ Entregado"}
-
-                      </span>
-
-                    </div>
-
-
-                    {/* ==================================================
-                        ACCIONES INDIVIDUALES
-                    ================================================== */}
-
-                    <div className="despacho-producto-accion">
-
-
-                      {/* PENDIENTE */}
-
-                      {estadoProducto ===
-                        "pendiente" && (
-
-                        <span className="producto-espera">
-
-                          ⏳ Esperando preparación
-
-                        </span>
-
-                      )}
-
-
-                      {/* PREPARANDO */}
-
-                      {estadoProducto ===
-                        "preparando" && (
-
-                        <button
-                          className="btn-producto-listo"
-                          onClick={() =>
-                            marcarProductoListo(
-                              claveEstado
-                            )
-                          }
-                        >
-
-                          ✅ Marcar listo
-
-                        </button>
-
-                      )}
-
-
-                      {/* LISTO */}
-
-                      {estadoProducto ===
-                        "listo" && (
-
-                        <span className="producto-terminado">
-
-                          ✅ Listo para retirar
-
-                        </span>
-
-                      )}
-
-
-                      {/* ENTREGADO */}
-
-                      {estadoProducto ===
-                        "retirado" && (
-
-                        <span className="producto-retirado">
-
-                          🛎️ Entregado
-
-                        </span>
-
-                      )}
-
-                    </div>
+                    <small>
+                      {
+                        menuDia?.fecha ||
+                        "Sin fecha"
+                      }
+                    </small>
 
                   </div>
 
-                );
 
-              })}
+                  {
+                    opcionesMenuDia.length ===
+                      0 ? (
 
-            </div>
+                      <div className="cocina-disponibilidad-vacio">
+                        El Administrador todavía no ha registrado el menú del día.
+                      </div>
 
+                    ) : (
 
-            {/* ==================================================
-                OBSERVACIONES GENERALES
-            ================================================== */}
+                      <div className="cocina-disponibilidad-lista">
 
-            <div className="despacho-observaciones">
+                        {
+                          opcionesMenuDia.map(
+                            (opcion) => (
 
-              <span>
-                📝 Observaciones generales
-              </span>
+                              <div
+                                className="cocina-disponibilidad-item"
+                                key={
+                                  `${opcion.tipo}-${opcion.nombre}`
+                                }
+                              >
 
-              <p>
-                Sin observaciones adicionales
-                para este pedido.
-              </p>
+                                <div className="cocina-opcion-menu-info">
 
-            </div>
+                                  <small>
+                                    {opcion.tipo}
+                                  </small>
 
+                                  <strong>
+                                    {opcion.nombre}
+                                  </strong>
 
-            {/* ==================================================
-                BOTONES GENERALES
-            ================================================== */}
-
-            <div className="despacho-acciones">
-
-
-              <button
-                className="btn-estado btn-nuevo"
-                disabled
-              >
-
-                🔔 Pedido nuevo
-
-              </button>
+                                </div>
 
 
-              <button
-                className="btn-estado btn-preparando"
-                onClick={iniciarPreparacion}
-                disabled={
-                  estadoPedido === "listo"
-                }
-              >
+                                <button
+                                  type="button"
+                                  className={
+                                    opcion.disponible
+                                      ? "cocina-btn-disponibilidad disponible"
+                                      : "cocina-btn-disponibilidad agotado"
+                                  }
+                                  onClick={() =>
+                                    cambiarOpcionMenu(
+                                      opcion.campo
+                                    )
+                                  }
+                                >
+                                  {
+                                    opcion.disponible
+                                      ? "🟢 Disponible"
+                                      : opcion.tipo ===
+                                        "Sopa"
+                                        ? "🔴 Agotada"
+                                        : "🔴 Agotado"
+                                  }
+                                </button>
 
-                👨‍🍳 Iniciar preparación
+                              </div>
 
-              </button>
+                            )
+                          )
+                        }
 
+                      </div>
 
-              <button
-                className="btn-estado btn-listo"
-                disabled={
-                  estadoPedido !== "listo"
-                }
-              >
-
-                ✅ Pedido completo
-
-              </button>
-
-            </div>
-
-
-            {/* ==================================================
-                CONFIRMACIÓN FINAL
-            ================================================== */}
-
-            {estadoPedido === "listo" && (
-
-              <div className="despacho-confirmacion">
-
-                <div>
-
-                  <strong>
-
-                    ✅ Pedido completo y listo
-                    para retirar
-
-                  </strong>
-
-                  <span>
-
-                    Despachado por: Alex Oña
-
-                  </span>
-
-                  <span>
-
-                    Todos los productos están
-                    terminados. Esperando que el
-                    mesero retire el pedido.
-
-                  </span>
+                    )
+                  }
 
                 </div>
 
               </div>
 
-            )}
+            </section>
 
-          </section>
+          )
+        }
 
-        )}
-            </>
+
+        {/* ==================================================
+            HISTORIAL TEMPORAL
+        ================================================== */}
+
+        {
+          vistaCocina === "historial" && (
+
+            <section className="cocina-historial-real">
+
+              {historialCocina.length === 0 ? (
+                <div className="despacho-vacio">
+                  <span>🕘</span>
+                  <h2>Historial de Cocina</h2>
+                  <p>Todavía no existen pedidos finalizados.</p>
+                </div>
+              ) : (
+                <div className="cocina-historial-grid">
+                  {historialCocina.map((registro) => (
+                    <article
+                      className="cocina-mesa-card"
+                      key={registro.id}
+                    >
+                      <div className="cocina-mesa-cabecera">
+                        <div>
+                          <span className="cocina-mesa-etiqueta">MESA</span>
+                          <h2>{registro.mesaNumero}</h2>
+                        </div>
+                        <small>Pedido #{registro.id}</small>
+                      </div>
+
+                      <div className="cocina-mesa-productos">
+                        {(registro.detalles || []).map((item) => (
+                          <div
+                            className="cocina-mesa-producto producto-retirado"
+                            key={item.id}
+                          >
+                            <div className="cocina-mesa-producto-cantidad">
+                              {item.cantidad}
+                            </div>
+                            <div className="cocina-mesa-producto-info">
+                              <strong>
+                                {item.icono || "🍽️"} {item.nombreProducto}
+                              </strong>
+                              {item.esAdicional && (
+                                <span className="cocina-producto-adicional">
+                                  🚨 ADICIONAL
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+
+            </section>
 
           )
         }
@@ -1187,6 +1646,7 @@ function Cocina({
     </div>
 
   );
+
 }
 
 export default Cocina;

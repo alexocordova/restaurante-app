@@ -1,10 +1,21 @@
 function SeleccionMesa({
   seleccionarMesa,
   cerrarSesion,
-  estadoMesas = {}
+  estadoMesas = {},
+  usuarioActual
 }) {
 
-  const mesas = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+  /*
+    Las mesas ya no están escritas manualmente.
+    Se muestran las que llegan desde PostgreSQL.
+  */
+  const mesas = Object.keys(
+    estadoMesas
+  )
+    .map(Number)
+    .sort(
+      (a, b) => a - b
+    );
 
 
   /* ==================================================
@@ -108,7 +119,7 @@ function SeleccionMesa({
       <div className="barra-superiorM">
 
         <span className="usuario">
-          👤 Alex Oña
+          👤 {usuarioActual?.nombreCompleto || "Mesero"}
         </span>
 
 
@@ -176,6 +187,15 @@ function SeleccionMesa({
       ================================================== */}
 
       <div className="menu-grid mesas-grid">
+
+        {mesas.length === 0 && (
+
+          <div className="mesas-cargando">
+            Cargando mesas...
+          </div>
+
+        )}
+
 
         {mesas.map((numeroMesa) => {
 

@@ -5366,9 +5366,7 @@ li {
   }
 
 }
-Biblioteca
-/
-CSS_menu_almuerzo_actualizado.txt
+
 
 
 /* =========================================================
@@ -6097,6 +6095,5307 @@ CSS_menu_almuerzo_actualizado.txt
 
   .cocina-disponibilidad-grid {
     grid-template-columns: 1fr;
+  }
+
+}
+/* =========================================================
+   COCINA MULTI-MESA
+   Se agrega al FINAL de src/index.css
+========================================================= */
+
+
+/* =========================================================
+   CONTADORES DEL MENÚ LATERAL
+========================================================= */
+
+.despacho-opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.despacho-opcion > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cocina-menu-contador {
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  color: #111111;
+  background: #d4af37;
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   RESUMEN SUPERIOR
+========================================================= */
+
+.cocina-resumen-multimesa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(88px, 1fr));
+  gap: 9px;
+}
+
+.cocina-resumen-multimesa > div {
+  min-width: 88px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  background: #151819;
+  border: 1px solid #303537;
+  border-radius: 10px;
+}
+
+.cocina-resumen-multimesa span {
+  color: #8b9194;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.cocina-resumen-multimesa strong {
+  color: #e0b838;
+  font-size: 16px;
+}
+
+
+/* =========================================================
+   GRID DE MESAS
+========================================================= */
+
+.cocina-mesas-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(360px, 1fr)
+  );
+  gap: 14px;
+  align-items: start;
+}
+
+
+/* =========================================================
+   TARJETA DE MESA
+========================================================= */
+
+.cocina-mesa-card {
+  overflow: hidden;
+  background: #141718;
+  border: 1px solid #303537;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.cocina-mesa-cabecera {
+  padding: 14px 15px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  background: #101213;
+  border-bottom: 1px solid #2b3032;
+}
+
+.cocina-mesa-etiqueta {
+  display: block;
+  margin-bottom: 1px;
+  color: #797f82;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.cocina-mesa-cabecera h2 {
+  margin: 0;
+  color: #efc84b;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.cocina-mesa-cabecera-derecha {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.cocina-mesa-cabecera-derecha small {
+  color: #747a7d;
+  font-size: 7px;
+}
+
+.cocina-mesa-estado {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 7px;
+  font-weight: 900;
+}
+
+.cocina-mesa-estado.estado-nuevo {
+  color: #e4ba3f;
+  background: rgba(212, 175, 55, 0.10);
+  border: 1px solid rgba(212, 175, 55, 0.30);
+}
+
+.cocina-mesa-estado.estado-preparando {
+  color: #75aef5;
+  background: rgba(70, 140, 240, 0.10);
+  border: 1px solid rgba(70, 140, 240, 0.28);
+}
+
+.cocina-mesa-estado.estado-listo {
+  color: #62d78d;
+  background: rgba(46, 204, 113, 0.10);
+  border: 1px solid rgba(46, 204, 113, 0.28);
+}
+
+
+/* =========================================================
+   RESUMEN DE LA MESA
+========================================================= */
+
+.cocina-mesa-resumen {
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex-wrap: wrap;
+  color: #8c9295;
+  background: #111415;
+  border-bottom: 1px solid #282d2f;
+  font-size: 8px;
+}
+
+.cocina-mesa-resumen b {
+  color: #d8dadb;
+}
+
+.cocina-adicional-resumen {
+  padding: 3px 6px;
+  color: #ff8a83;
+  background: rgba(231, 76, 60, 0.08);
+  border: 1px solid rgba(231, 76, 60, 0.20);
+  border-radius: 20px;
+  font-weight: 850;
+}
+
+
+/* =========================================================
+   BARRA DE PROGRESO
+========================================================= */
+
+.cocina-mesa-progreso {
+  height: 3px;
+  overflow: hidden;
+  background: #24292b;
+}
+
+.cocina-mesa-progreso > div {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    #b58a1d,
+    #e4bd44
+  );
+  transition: width 0.2s ease;
+}
+
+
+/* =========================================================
+   PRODUCTOS DE CADA MESA
+========================================================= */
+
+.cocina-mesa-productos {
+  padding: 9px;
+  display: grid;
+  gap: 7px;
+}
+
+.cocina-mesa-producto {
+  min-height: 68px;
+  padding: 9px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  background: #0f1213;
+  border: 1px solid #292e30;
+  border-radius: 8px;
+}
+
+.cocina-mesa-producto.producto-listo {
+  border-color: rgba(46, 204, 113, 0.28);
+}
+
+.cocina-mesa-producto.producto-preparando {
+  border-color: rgba(70, 140, 240, 0.28);
+}
+
+.cocina-mesa-producto.producto-retirado {
+  opacity: 0.62;
+}
+
+.cocina-mesa-producto-cantidad {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: #111111;
+  background: #d4af37;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 950;
+}
+
+.cocina-mesa-producto-info {
+  min-width: 0;
+}
+
+.cocina-mesa-producto-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cocina-mesa-producto-titulo > span {
+  flex: 0 0 auto;
+  font-size: 15px;
+}
+
+.cocina-mesa-producto-titulo strong {
+  overflow: hidden;
+  color: #e2e3e4;
+  font-size: 9px;
+  text-overflow: ellipsis;
+}
+
+.cocina-producto-estado {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 6px;
+  border-radius: 20px;
+  font-size: 7px;
+  font-weight: 850;
+}
+
+.cocina-producto-estado.estado-pendiente {
+  color: #d9af35;
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.cocina-producto-estado.estado-preparando {
+  color: #73aef6;
+  background: rgba(70, 140, 240, 0.08);
+}
+
+.cocina-producto-estado.estado-listo {
+  color: #66d78f;
+  background: rgba(46, 204, 113, 0.08);
+}
+
+.cocina-producto-estado.estado-retirado {
+  color: #9aa0a3;
+  background: rgba(140, 145, 148, 0.08);
+}
+
+
+/* =========================================================
+   DETALLE DEL ALMUERZO
+========================================================= */
+
+.cocina-almuerzo-detalle {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cocina-almuerzo-detalle span {
+  color: #a9adaf;
+  font-size: 7px;
+  line-height: 1.35;
+}
+
+.cocina-producto-adicional {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 6px;
+  color: #ff8b84;
+  background: rgba(231, 76, 60, 0.08);
+  border: 1px solid rgba(231, 76, 60, 0.18);
+  border-radius: 20px;
+  font-size: 7px;
+  font-weight: 900;
+}
+
+.cocina-producto-observacion {
+  margin-top: 6px;
+  padding: 6px 7px;
+  display: flex;
+  gap: 5px;
+  color: #e0c36c;
+  background: rgba(212, 175, 55, 0.06);
+  border-left: 2px solid #d4af37;
+  border-radius: 4px;
+  font-size: 7px;
+}
+
+
+/* =========================================================
+   ACCIONES DE PRODUCTO
+========================================================= */
+
+.cocina-mesa-producto-accion {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.cocina-mesa-producto-accion small {
+  max-width: 78px;
+  color: #73797c;
+  text-align: right;
+  font-size: 7px;
+}
+
+.cocina-espera-retiro {
+  color: #67d58d !important;
+}
+
+.cocina-entregado {
+  color: #8e9497 !important;
+}
+
+
+/* =========================================================
+   BOTÓN GENERAL DE MESA
+========================================================= */
+
+.cocina-iniciar-mesa {
+  width: calc(100% - 18px);
+  margin: 0 9px 10px;
+  padding: 9px 10px;
+  color: #111111;
+  background: linear-gradient(
+    180deg,
+    #e2ba40,
+    #c99d23
+  );
+  border: 0;
+  border-radius: 8px;
+  font-size: 8px;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+.cocina-mesa-lista-aviso {
+  margin: 0 9px 10px;
+  padding: 8px 10px;
+  color: #67d58d;
+  background: rgba(46, 204, 113, 0.07);
+  border: 1px solid rgba(46, 204, 113, 0.20);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 850;
+}
+
+
+/* =========================================================
+   AJUSTES DE DISPONIBILIDAD
+========================================================= */
+
+.cocina-disponibilidad {
+  margin: 0;
+}
+
+.cocina-disponibilidad-grid {
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1050px) {
+
+  .cocina-mesas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cocina-disponibilidad-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 760px) {
+
+  .cocina-resumen-multimesa {
+    width: 100%;
+    grid-template-columns: repeat(
+      3,
+      1fr
+    );
+  }
+
+  .cocina-mesa-producto {
+    grid-template-columns:
+      28px minmax(0, 1fr);
+  }
+
+  .cocina-mesa-producto-accion {
+    grid-column: 1 / -1;
+  }
+
+}
+/* =========================================================
+   MESERO - SIDEBAR FUNCIONAL + PEDIDOS ACTIVOS
+   PEGAR AL FINAL DE src/index.css
+========================================================= */
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.sidebar-opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sidebar-opcion > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sidebar-badge,
+.sidebar-badge-mesa {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 20px;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.sidebar-badge {
+  color: #111111;
+  background: #d4af37;
+}
+
+.sidebar-badge-mesa {
+  color: #e8c451;
+  background: rgba(212, 175, 55, 0.10);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+
+/* =========================================================
+   PEDIDOS ACTIVOS
+========================================================= */
+
+.mesero-activos {
+  width: 100%;
+}
+
+.mesero-activos-header {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.mesero-activos-etiqueta {
+  color: #d4af37;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.mesero-activos-header h1 {
+  margin: 5px 0 3px;
+  color: #f1f1f1;
+  font-size: 24px;
+}
+
+.mesero-activos-header p {
+  margin: 0;
+  color: #81878a;
+  font-size: 9px;
+}
+
+.mesero-activos-nuevo {
+  padding: 9px 12px;
+  color: #111111;
+  background: linear-gradient(
+    180deg,
+    #e0b83e,
+    #c99b21
+  );
+  border: 0;
+  border-radius: 8px;
+  font-size: 8px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   RESUMEN
+========================================================= */
+
+.mesero-activos-resumen {
+  margin-bottom: 15px;
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    minmax(0, 1fr)
+  );
+  gap: 10px;
+}
+
+.mesero-activos-resumen > div {
+  padding: 11px 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #151819;
+  border: 1px solid #2e3335;
+  border-radius: 9px;
+}
+
+.mesero-activos-resumen span {
+  color: #858b8e;
+  font-size: 8px;
+}
+
+.mesero-activos-resumen strong {
+  color: #e3ba3e;
+  font-size: 17px;
+}
+
+
+/* =========================================================
+   GRID
+========================================================= */
+
+.mesero-activos-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(290px, 1fr)
+  );
+  gap: 12px;
+}
+
+.mesero-activo-card {
+  overflow: hidden;
+  background: #141718;
+  border: 1px solid #2d3234;
+  border-radius: 11px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.20);
+}
+
+.mesero-activo-cabecera {
+  padding: 13px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  background: #101213;
+  border-bottom: 1px solid #292e30;
+}
+
+.mesero-activo-cabecera small {
+  display: block;
+  margin-bottom: 2px;
+  color: #747a7d;
+  font-size: 7px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.mesero-activo-cabecera h2 {
+  margin: 0;
+  color: #efc74a;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.mesero-activo-estado {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 7px;
+  font-weight: 900;
+}
+
+.mesero-activo-estado.ocupada {
+  color: #ff817a;
+  background: rgba(231, 76, 60, 0.08);
+  border: 1px solid rgba(231, 76, 60, 0.22);
+}
+
+.mesero-activo-estado.cuenta {
+  color: #f1c94e;
+  background: rgba(241, 196, 15, 0.08);
+  border: 1px solid rgba(241, 196, 15, 0.22);
+}
+
+
+/* =========================================================
+   DATOS DE LA MESA
+========================================================= */
+
+.mesero-activo-datos {
+  padding: 10px 13px;
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    1fr
+  );
+  gap: 7px;
+  border-bottom: 1px solid #292e30;
+}
+
+.mesero-activo-datos > div {
+  padding: 7px;
+  text-align: center;
+  background: #0f1213;
+  border-radius: 7px;
+}
+
+.mesero-activo-datos span,
+.mesero-activo-datos strong {
+  display: block;
+}
+
+.mesero-activo-datos span {
+  color: #777d80;
+  font-size: 7px;
+}
+
+.mesero-activo-datos strong {
+  margin-top: 2px;
+  color: #daddde;
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   PRODUCTOS RESUMIDOS
+========================================================= */
+
+.mesero-activo-productos {
+  min-height: 83px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mesero-activo-productos span {
+  overflow: hidden;
+  color: #aeb2b4;
+  font-size: 8px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.mesero-activo-productos small {
+  color: #777d80;
+  font-size: 7px;
+}
+
+
+/* =========================================================
+   BOTONES
+========================================================= */
+
+.mesero-activo-abrir {
+  width: calc(100% - 20px);
+  margin: 0 10px 10px;
+  padding: 9px 10px;
+  color: #111111;
+  background: linear-gradient(
+    180deg,
+    #e1b93e,
+    #c99d23
+  );
+  border: 0;
+  border-radius: 8px;
+  font-size: 8px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.mesero-activo-caja {
+  margin: 0 10px 10px;
+  padding: 9px 10px;
+  color: #d9b43d;
+  background: rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 8px;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   VACÍO
+========================================================= */
+
+.mesero-activos-vacio {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  text-align: center;
+  background: #141718;
+  border: 1px solid #2d3234;
+  border-radius: 11px;
+}
+
+.mesero-activos-vacio > span {
+  font-size: 34px;
+}
+
+.mesero-activos-vacio h2 {
+  margin: 0;
+  color: #dedfe0;
+  font-size: 16px;
+}
+
+.mesero-activos-vacio p {
+  margin: 0;
+  color: #7f8588;
+  font-size: 9px;
+}
+
+.mesero-activos-vacio button {
+  margin-top: 6px;
+  padding: 8px 12px;
+  color: #111111;
+  background: #d4af37;
+  border: 0;
+  border-radius: 7px;
+  font-size: 8px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 760px) {
+
+  .mesero-activos-header {
+    flex-direction: column;
+  }
+
+  .mesero-activos-resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .mesero-activos-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =========================================
+   AJUSTE ESCRITORIO PARA COCINA Y ADMIN
+========================================= */
+
+/* COCINA */
+.despacho-layout,
+.despacho-contenido,
+.despacho-sidebar {
+  font-size: 16px;
+}
+
+.despacho-contenido h1 {
+  font-size: 56px;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.despacho-contenido p {
+  font-size: 18px;
+}
+
+.despacho-etiqueta {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.despacho-resumen-superior div {
+  min-width: 120px;
+  padding: 18px 22px;
+}
+
+.despacho-resumen-superior span {
+  font-size: 14px;
+}
+
+.despacho-resumen-superior strong {
+  font-size: 34px;
+}
+
+.despacho-pedido-card {
+  padding: 28px;
+}
+
+.despacho-pedido-cabecera h2 {
+  font-size: 40px;
+}
+
+.despacho-pedido-cabecera p {
+  font-size: 16px;
+}
+
+.despacho-estado {
+  font-size: 15px;
+  padding: 10px 18px;
+}
+
+.despacho-producto {
+  padding: 20px 22px;
+  min-height: 88px;
+}
+
+.despacho-producto-cantidad {
+  width: 56px;
+  height: 56px;
+  font-size: 26px;
+}
+
+.despacho-producto-icono {
+  font-size: 28px;
+}
+
+.despacho-producto-info strong {
+  font-size: 24px;
+}
+
+.despacho-producto-info span {
+  font-size: 15px;
+}
+
+.producto-estado {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+.despacho-opcion {
+  font-size: 16px;
+  padding: 18px 20px;
+}
+
+.despacho-logo h2 {
+  font-size: 40px;
+}
+
+.despacho-logo span {
+  font-size: 18px;
+}
+
+.despacho-usuario strong {
+  font-size: 18px;
+}
+
+.despacho-usuario span {
+  font-size: 15px;
+}
+
+.despacho-cerrar,
+.despacho-volver-mesero {
+  font-size: 16px;
+  padding: 16px 18px;
+}
+
+/* ADMINISTRADOR */
+.admin-layout,
+.admin-contenido,
+.admin-sidebar {
+  font-size: 16px;
+}
+
+.admin-contenido h1 {
+  font-size: 52px;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.admin-subtitulo,
+.admin-contenido p {
+  font-size: 18px;
+}
+
+.admin-etiqueta {
+  font-size: 18px;
+  letter-spacing: 2px;
+}
+
+.admin-card-resumen {
+  padding: 26px;
+  min-height: 130px;
+}
+
+.admin-card-resumen h3 {
+  font-size: 22px;
+}
+
+.admin-card-resumen strong {
+  font-size: 42px;
+}
+
+.admin-card-resumen span {
+  font-size: 15px;
+}
+
+.admin-bloque {
+  padding: 26px;
+}
+
+.admin-bloque h2 {
+  font-size: 30px;
+  margin-bottom: 18px;
+}
+
+.admin-bloque h3 {
+  font-size: 22px;
+}
+
+.admin-bloque p,
+.admin-bloque li,
+.admin-bloque span {
+  font-size: 16px;
+}
+
+.admin-menu a,
+.admin-menu button,
+.admin-opcion {
+  font-size: 16px;
+  padding: 18px 20px;
+}
+
+.admin-logo h2 {
+  font-size: 38px;
+}
+
+.admin-logo span {
+  font-size: 18px;
+}
+
+/* TARJETAS / GRAFICOS */
+.admin-chart-card,
+.admin-panel,
+.admin-tabla,
+.admin-widget {
+  padding: 24px;
+}
+
+.admin-barra-label,
+.admin-barra-valor,
+.admin-estado-label,
+.admin-estado-valor {
+  font-size: 16px;
+}
+
+/* SI EXISTE MEDIA QUERY QUE ENCOGE TODO,
+   ESTO OBLIGA A QUE COCINA Y ADMIN QUEDEN GRANDES */
+@media (max-width: 768px) {
+  .despacho-layout,
+  .admin-layout {
+    font-size: inherit;
+  }
+
+  .despacho-contenido h1 {
+    font-size: 56px;
+  }
+
+  .admin-contenido h1 {
+    font-size: 52px;
+  }
+}
+/* =========================================================
+   COCINA - MODO MONITOR / ESCRITORIO
+   PEGAR AL FINAL DE src/index.css
+========================================================= */
+
+.despacho-contenido {
+  padding: 28px 34px !important;
+}
+
+.despacho-encabezado {
+  margin-bottom: 28px !important;
+}
+
+.despacho-encabezado h1 {
+  font-size: 52px !important;
+  line-height: 1.05 !important;
+}
+
+.despacho-encabezado > div > p:not(.despacho-etiqueta) {
+  font-size: 20px !important;
+  line-height: 1.4 !important;
+}
+
+.despacho-etiqueta {
+  font-size: 16px !important;
+  letter-spacing: 2px !important;
+}
+
+.cocina-resumen-multimesa {
+  gap: 12px !important;
+}
+
+.cocina-resumen-multimesa > div {
+  min-width: 120px !important;
+  padding: 15px 18px !important;
+}
+
+.cocina-resumen-multimesa span {
+  font-size: 13px !important;
+}
+
+.cocina-resumen-multimesa strong {
+  margin-top: 3px !important;
+  font-size: 28px !important;
+}
+
+.cocina-mesas-grid {
+  grid-template-columns:
+    repeat(auto-fit, minmax(520px, 1fr)) !important;
+  gap: 20px !important;
+}
+
+.cocina-mesa-card {
+  border-radius: 14px !important;
+}
+
+.cocina-mesa-cabecera {
+  padding: 20px 22px !important;
+}
+
+.cocina-mesa-etiqueta {
+  font-size: 13px !important;
+  letter-spacing: 1.5px !important;
+}
+
+.cocina-mesa-cabecera h2 {
+  margin-top: 4px !important;
+  font-size: 42px !important;
+}
+
+.cocina-mesa-cabecera-derecha {
+  gap: 8px !important;
+}
+
+.cocina-mesa-cabecera-derecha small {
+  font-size: 13px !important;
+}
+
+.cocina-mesa-estado {
+  padding: 8px 13px !important;
+  font-size: 13px !important;
+}
+
+.cocina-mesa-resumen {
+  padding: 14px 18px !important;
+  gap: 16px !important;
+  font-size: 14px !important;
+}
+
+.cocina-mesa-resumen b {
+  font-size: 15px !important;
+}
+
+.cocina-adicional-resumen {
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+
+.cocina-mesa-productos {
+  padding: 14px !important;
+  gap: 12px !important;
+}
+
+.cocina-mesa-producto {
+  min-height: 105px !important;
+  padding: 16px 18px !important;
+  grid-template-columns:
+    48px minmax(0, 1fr) minmax(130px, auto) !important;
+  gap: 15px !important;
+}
+
+.cocina-mesa-producto-cantidad {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 10px !important;
+  font-size: 20px !important;
+}
+
+.cocina-mesa-producto-titulo {
+  gap: 10px !important;
+}
+
+.cocina-mesa-producto-titulo > span {
+  font-size: 25px !important;
+}
+
+.cocina-mesa-producto-titulo strong {
+  color: #f2f2f2 !important;
+  font-size: 21px !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: initial !important;
+}
+
+.cocina-almuerzo-detalle {
+  margin-top: 10px !important;
+  gap: 5px !important;
+}
+
+.cocina-almuerzo-detalle span {
+  color: #d2d5d6 !important;
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+}
+
+.cocina-producto-adicional {
+  margin-top: 9px !important;
+  padding: 6px 9px !important;
+  font-size: 13px !important;
+}
+
+.cocina-producto-observacion {
+  margin-top: 10px !important;
+  padding: 9px 11px !important;
+  font-size: 15px !important;
+  line-height: 1.4 !important;
+}
+
+.cocina-producto-estado {
+  margin-top: 9px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+}
+
+.cocina-mesa-producto-accion {
+  min-width: 130px !important;
+}
+
+.cocina-mesa-producto-accion small {
+  max-width: none !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+}
+
+.cocina-espera-retiro {
+  font-size: 14px !important;
+}
+
+.cocina-entregado {
+  font-size: 14px !important;
+}
+
+.cocina-mesa-producto.producto-retirado {
+  opacity: 0.82 !important;
+}
+
+.cocina-mesa-producto.producto-retirado
+.cocina-mesa-producto-titulo strong {
+  color: #c7cacc !important;
+}
+
+.btn-producto-listo {
+  min-width: 120px !important;
+  padding: 11px 14px !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+}
+
+.cocina-iniciar-mesa {
+  width: calc(100% - 28px) !important;
+  margin: 0 14px 15px !important;
+  padding: 14px 16px !important;
+  font-size: 15px !important;
+}
+
+.cocina-mesa-lista-aviso {
+  margin: 0 14px 15px !important;
+  padding: 12px 14px !important;
+  font-size: 14px !important;
+}
+
+.despacho-sidebar {
+  width: 300px !important;
+}
+
+.despacho-logo-imagen {
+  width: 145px !important;
+}
+
+.despacho-logo span {
+  font-size: 14px !important;
+}
+
+.despacho-opcion {
+  min-height: 58px !important;
+  padding: 15px 17px !important;
+  font-size: 17px !important;
+}
+
+.cocina-menu-contador {
+  min-width: 28px !important;
+  height: 28px !important;
+  font-size: 13px !important;
+}
+
+.despacho-usuario strong {
+  font-size: 17px !important;
+}
+
+.despacho-usuario span {
+  font-size: 14px !important;
+}
+
+.despacho-volver-mesero,
+.despacho-cerrar {
+  min-height: 52px !important;
+  font-size: 15px !important;
+}
+
+.cocina-disponibilidad-bloque h3 {
+  font-size: 19px !important;
+}
+
+.cocina-disponibilidad-item {
+  min-height: 64px !important;
+  padding: 12px 14px !important;
+}
+
+.cocina-disponibilidad-item strong {
+  font-size: 16px !important;
+}
+
+.cocina-disponibilidad-icono {
+  font-size: 23px !important;
+}
+
+.cocina-opcion-menu-info small {
+  font-size: 12px !important;
+}
+
+.cocina-btn-disponibilidad {
+  padding: 9px 13px !important;
+  font-size: 13px !important;
+}
+
+@media (min-width: 1600px) {
+  .cocina-mesa-producto-titulo strong {
+    font-size: 23px !important;
+  }
+
+  .cocina-almuerzo-detalle span {
+    font-size: 17px !important;
+  }
+
+  .cocina-producto-estado,
+  .cocina-mesa-producto-accion small {
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .despacho-sidebar {
+    width: 250px !important;
+  }
+
+  .cocina-mesas-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* =========================================================
+   CORRECCIÓN COCINA - SIDEBAR + CONTENIDO SIN SUPERPONERSE
+   PEGAR AL FINAL DE src/index.css
+
+   Mantiene los textos grandes del modo monitor.
+========================================================= */
+
+@media (min-width: 1101px) {
+
+  /* ESTRUCTURA PRINCIPAL */
+  .despacho-layout {
+    width: 100% !important;
+    min-height: 100vh !important;
+
+    display: grid !important;
+
+    grid-template-columns:
+      270px minmax(0, 1fr) !important;
+
+    align-items: start !important;
+  }
+
+
+  /* SIDEBAR */
+  .despacho-sidebar {
+    width: 270px !important;
+    min-width: 270px !important;
+    max-width: 270px !important;
+
+    height: 100vh !important;
+
+    position: sticky !important;
+    top: 0 !important;
+
+    box-sizing: border-box !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    z-index: 20 !important;
+  }
+
+
+  /* CONTENIDO DE COCINA */
+  .despacho-contenido {
+    width: 100% !important;
+    min-width: 0 !important;
+
+    margin-left: 0 !important;
+
+    padding:
+      28px 32px 40px 32px !important;
+
+    box-sizing: border-box !important;
+
+    overflow-x: hidden !important;
+  }
+
+
+  /* GRID DE MESAS */
+  .cocina-mesas-grid {
+    width: 100% !important;
+
+    grid-template-columns:
+      repeat(
+        auto-fit,
+        minmax(500px, 1fr)
+      ) !important;
+
+    gap: 20px !important;
+  }
+
+
+  /* TARJETA */
+  .cocina-mesa-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+
+  /* PRODUCTOS */
+  .cocina-mesa-producto {
+    width: 100% !important;
+
+    grid-template-columns:
+      52px minmax(240px, 1fr) 150px !important;
+
+    box-sizing: border-box !important;
+  }
+
+
+  /* ACCIONES A LA DERECHA */
+  .cocina-mesa-producto-accion {
+    width: 150px !important;
+    min-width: 150px !important;
+
+    justify-content: flex-end !important;
+  }
+
+
+  /* EL NOMBRE DEL PRODUCTO PUEDE USAR TODO SU ESPACIO */
+  .cocina-mesa-producto-info {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+
+  .cocina-mesa-producto-titulo strong {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+
+}
+
+
+/* MONITOR MENOS ANCHO */
+@media (min-width: 1101px) and (max-width: 1450px) {
+
+  .despacho-layout {
+    grid-template-columns:
+      245px minmax(0, 1fr) !important;
+  }
+
+  .despacho-sidebar {
+    width: 245px !important;
+    min-width: 245px !important;
+    max-width: 245px !important;
+  }
+
+  .despacho-contenido {
+    padding:
+      24px 24px 36px 24px !important;
+  }
+
+  .cocina-mesas-grid {
+    grid-template-columns:
+      1fr !important;
+  }
+
+}
+/* =========================================================
+   COCINA - COLUMNAS INDEPENDIENTES SIN ESPACIOS
+   PEGAR AL FINAL DE src/index.css
+========================================================= */
+
+.cocina-mesas-masonry {
+  width: 100%;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 20px;
+
+  align-items: start;
+}
+
+
+.cocina-mesas-columna {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+
+/*
+  IMPORTANTE:
+  Ya no usamos el viejo grid de filas para
+  esta pantalla de Cocina.
+*/
+.cocina-mesas-grid {
+  display: none !important;
+}
+
+
+/* MONITOR MÁS ANGOSTO */
+@media (max-width: 1250px) {
+
+  .cocina-mesas-masonry {
+    grid-template-columns: 1fr;
+  }
+
+
+  /*
+    Si alguna vez Cocina se abre en una ventana angosta,
+    mantenemos visibles las dos columnas una debajo de otra.
+  */
+  .cocina-mesas-columna {
+    gap: 16px;
+  }
+
+}
+
+/* =========================================================
+   AJUSTES RESPONSIVE FINALES - LA SANTA
+   Se agregan al final para no modificar el diseño aprobado
+   en escritorio y corregir celular / tablet.
+========================================================= */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+/* CAJA - selector de cuentas pendientes */
+.caja-cuentas-pendientes {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid #343434;
+  border-radius: 14px;
+  background: #151515;
+  text-align: left;
+}
+
+.caja-cuentas-titulo {
+  display: block;
+  margin-bottom: 10px;
+  color: #bdbdbd;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.caja-cuentas-lista {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.caja-cuenta-pendiente {
+  min-width: 130px;
+  padding: 10px 14px;
+  border: 1px solid #444;
+  border-radius: 12px;
+  background: #202020;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.caja-cuenta-pendiente.activa {
+  border-color: var(--dorado);
+  box-shadow: 0 0 0 1px var(--dorado) inset;
+}
+
+.caja-cuenta-pendiente span {
+  color: var(--dorado-claro);
+}
+
+/* TABLET */
+@media (max-width: 1024px) {
+  body {
+    padding: 10px !important;
+  }
+
+  .container {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .app-layout,
+  .despacho-layout,
+  .caja-layout,
+  .admin2-layout {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .pedido-layout {
+    width: 100% !important;
+    min-width: 0 !important;
+    grid-template-columns: 1fr !important;
+    display: grid !important;
+    gap: 16px !important;
+  }
+
+  .menu-panel,
+  .pedido-panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .menu-grid,
+  .mesas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .mesero-activos-grid,
+  .admin2-productos-grid,
+  .admin2-mesas-grid,
+  .admin2-kpis,
+  .admin2-dashboard-grid,
+  .admin2-reportes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .cocina-mesas-masonry {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cocina-mesa-producto {
+    min-width: 0 !important;
+    grid-template-columns: 44px minmax(0, 1fr) auto !important;
+  }
+
+  .cocina-mesa-producto-accion {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  .caja-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .caja-cuenta,
+  .caja-pago {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .admin2-tabla-scroll,
+  .caja-tabla-scroll {
+    width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* CELULAR Y TABLET VERTICAL */
+@media (max-width: 768px) {
+  body {
+    padding: 0 !important;
+    text-align: left;
+  }
+
+  .login-page {
+    min-height: 100dvh !important;
+    padding: 16px !important;
+  }
+
+  .login-card {
+    width: 100% !important;
+    max-width: 420px !important;
+    padding: 24px 18px !important;
+  }
+
+  .btn-login {
+    width: 100% !important;
+  }
+
+  .app-layout,
+  .despacho-layout,
+  .caja-layout,
+  .admin2-layout {
+    display: block !important;
+    min-height: 100dvh !important;
+  }
+
+  .sidebar,
+  .despacho-sidebar,
+  .caja-sidebar,
+  .admin2-sidebar {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px !important;
+    overflow: visible !important;
+  }
+
+  .sidebar-menu,
+  .despacho-menu,
+  .caja-menu,
+  .admin2-menu {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-menu button,
+  .despacho-menu button,
+  .caja-menu button,
+  .admin2-menu button {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    white-space: nowrap !important;
+  }
+
+  .sidebar-usuario,
+  .despacho-usuario,
+  .caja-usuario {
+    display: none !important;
+  }
+
+  .sidebar-cerrar,
+  .despacho-cerrar,
+  .caja-cerrar,
+  .admin2-cerrar,
+  .despacho-volver-mesero {
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+
+  .app-content,
+  .app-contenido,
+  .despacho-contenido,
+  .caja-contenido,
+  .admin2-contenido {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    overflow-x: hidden !important;
+  }
+
+  .barra-superiorM,
+  .mesas-encabezado,
+  .mesero-activos-header,
+  .despacho-encabezado,
+  .caja-encabezado,
+  .admin2-header,
+  .admin2-panel-cabecera {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .barra-superiorM .usuario {
+    text-align: center;
+  }
+
+  .barra-botones,
+  .mesas-leyenda {
+    width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+  }
+
+  .menu-grid,
+  .mesas-grid,
+  .mesero-activos-grid,
+  .admin2-productos-grid,
+  .admin2-mesas-grid,
+  .admin2-kpis,
+  .admin2-dashboard-grid,
+  .admin2-reportes-grid,
+  .admin2-menu-dia-grid,
+  .admin2-precios-almuerzo,
+  .admin2-form-grid,
+  .admin2-config-grid,
+  .cocina-disponibilidad-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mesa-card,
+  .mesero-activo-card,
+  .admin2-producto,
+  .admin2-panel,
+  .cocina-mesa-card,
+  .caja-cuenta,
+  .caja-pago {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .pedido-item,
+  .pedido-adicional-item,
+  .cocina-mesa-producto,
+  .caja-producto {
+    min-width: 0 !important;
+  }
+
+  .pedido-item {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pedido-item-datos,
+  .pedido-item-acciones,
+  .cocina-mesa-producto-info,
+  .caja-producto-principal {
+    min-width: 0 !important;
+  }
+
+  .pedido-item-acciones {
+    flex-wrap: wrap !important;
+  }
+
+  .cocina-mesa-producto {
+    display: grid !important;
+    grid-template-columns: 38px minmax(0, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .cocina-mesa-producto-accion {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    justify-content: stretch !important;
+  }
+
+  .cocina-mesa-producto-accion button {
+    width: 100% !important;
+  }
+
+  .caja-cliente-formulario,
+  .caja-metodos,
+  .caja-pago-resumen,
+  .caja-encabezado-estado {
+    grid-template-columns: 1fr !important;
+  }
+
+  .caja-cuentas-lista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caja-cuenta-pendiente {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin2-modal-overlay,
+  .pago-exitoso-overlay {
+    padding: 10px !important;
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+  }
+
+  .admin2-modal,
+  .pago-exitoso-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    margin: 10px 0 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-grid,
+  .mesas-grid,
+  .caja-cuentas-lista {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mesas-leyenda {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .menu-card,
+  .mesa-card {
+    width: 100% !important;
+  }
+
+  .pedido-panel,
+  .menu-panel,
+  .despacho-contenido,
+  .caja-contenido,
+  .admin2-contenido {
+    padding: 10px !important;
+  }
+
+  h1 {
+    font-size: clamp(1.45rem, 7vw, 2rem) !important;
+  }
+
+  h2 {
+    font-size: clamp(1.15rem, 6vw, 1.55rem) !important;
+  }
+}
+
+.cocina-historial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 1000px) {
+  .cocina-historial-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================
+   LA SANTA - SEGURIDAD / USUARIOS / CIERRE RESPONSIVE
+   ========================================================== */
+
+.admin2-usuario-estados,
+.admin2-acciones-usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin2-estado.bloqueado {
+  background: rgba(220, 53, 69, 0.12);
+  border: 1px solid rgba(220, 53, 69, 0.45);
+  color: #ff7b89;
+}
+
+.admin2-sesion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+
+.admin2-sesion.activa {
+  opacity: 1;
+  color: #50e3a4;
+  font-weight: 700;
+}
+
+.admin2-btn-tabla.peligro {
+  border-color: rgba(220, 53, 69, 0.55);
+  color: #ff7b89;
+}
+
+.admin2-btn-tabla:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin2-iconos-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(42px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.admin2-icono-opcion {
+  min-height: 44px;
+  border: 1px solid #343b40;
+  border-radius: 10px;
+  background: #0c1012;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.admin2-icono-opcion:hover,
+.admin2-icono-opcion.seleccionado {
+  border-color: #d9a928;
+  background: rgba(217, 169, 40, 0.12);
+}
+
+@media (max-width: 1100px) {
+  /*
+    En tablet/celular el cierre de sesión siempre queda visible,
+    aunque el menú lateral se oculte o quede fuera de pantalla.
+  */
+  .sidebar-salir,
+  .despacho-cerrar,
+  .caja-cerrar,
+  .admin2-cerrar,
+  .btn-salir {
+    position: fixed !important;
+    top: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    min-width: 132px !important;
+    max-width: calc(100vw - 20px) !important;
+    z-index: 9999 !important;
+    margin: 0 !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .admin2-iconos-grid {
+    grid-template-columns: repeat(6, minmax(42px, 1fr));
+  }
+
+  .admin2-acciones-usuario {
+    min-width: 230px;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin2-iconos-grid {
+    grid-template-columns: repeat(5, minmax(42px, 1fr));
+  }
+}
+
+
+/* ==========================================================
+   REPORTES - FILTROS E IMPRESIÓN
+   ========================================================== */
+
+.admin2-reportes-filtros {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.admin2-reportes-filtros-campos {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.admin2-reportes-filtros-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin2-reportes-filtros-campos input {
+  min-width: 180px;
+  min-height: 44px;
+  padding: 9px 12px;
+  font-size: 15px;
+}
+
+.admin2-reportes-filtros-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 130px;
+}
+
+.admin2-reportes-filtros-info span {
+  font-size: 13px;
+}
+
+.admin2-reportes-filtros-info strong {
+  font-size: 24px;
+}
+
+.admin2-btn-reporte {
+  margin-left: auto;
+}
+
+.admin2-reporte-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 6px;
+}
+
+.admin2-reporte-cabecera h2 {
+  margin: 0;
+}
+
+.admin2-btn-reporte-secundario {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #555;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin2-btn-reporte-secundario:hover {
+  border-color: #d9a928;
+}
+
+.admin2-reporte-forma {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.admin2-reporte-forma:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+}
+
+.admin2-reporte-forma .admin2-reporte-dato {
+  border-bottom: 0;
+}
+
+.admin2-reporte-cuadre {
+  margin-top: 18px;
+}
+
+.admin2-reporte-cuadre-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin2-reporte-cuadre-grid > div {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.admin2-reporte-cuadre-grid span {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+
+.admin2-reporte-cuadre-grid strong {
+  font-size: 20px;
+  color: #f3b72f;
+}
+
+@media (max-width: 900px) {
+
+  .admin2-reportes-filtros {
+    align-items: stretch;
+  }
+
+  .admin2-reportes-filtros-campos {
+    width: 100%;
+  }
+
+  .admin2-reportes-filtros-campos label {
+    flex: 1 1 180px;
+  }
+
+  .admin2-reportes-filtros-campos input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .admin2-btn-reporte {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .admin2-reporte-cuadre-grid {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .admin2-reporte-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin2-btn-reporte-secundario {
+    width: 100%;
+  }
+
+}
+/* ==========================================================
+   LA SANTA - PULIDO VISUAL ADMINISTRADOR
+   Aumenta legibilidad sin modificar la estructura funcional.
+   ========================================================== */
+
+/* Sidebar */
+.admin2-logo span {
+  font-size: 12px !important;
+}
+
+.admin2-menu-btn,
+.admin2-cerrar {
+  font-size: 14px !important;
+}
+
+.admin2-menu-btn {
+  min-height: 46px !important;
+}
+
+/* Encabezados */
+.admin2-ruta {
+  font-size: 13px !important;
+}
+
+.admin2-header h1 {
+  font-size: 30px !important;
+}
+
+.admin2-descripcion,
+.admin2-header > div > p:last-child:not(.admin2-ruta) {
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+
+.admin2-fecha {
+  font-size: 14px !important;
+  min-height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Paneles y dashboard */
+.admin2-panel {
+  padding: 20px !important;
+}
+
+.admin2-panel h2 {
+  font-size: 18px !important;
+}
+
+.admin2-panel p {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+.admin2-kpis article {
+  min-height: 122px !important;
+  padding: 18px !important;
+}
+
+.admin2-kpis article > span {
+  font-size: 14px !important;
+}
+
+.admin2-kpis article > strong {
+  font-size: 26px !important;
+}
+
+.admin2-kpis article > small {
+  font-size: 13px !important;
+}
+
+.admin2-leyenda p strong,
+.admin2-leyenda b,
+.admin2-ranking-fila strong,
+.admin2-ranking-fila b,
+.admin2-ranking-fila > span:first-child,
+.admin2-pedidos-estado span {
+  font-size: 14px !important;
+}
+
+.admin2-leyenda p small,
+.admin2-estado-salon small {
+  font-size: 13px !important;
+}
+
+.admin2-pedidos-estado strong {
+  font-size: 16px !important;
+}
+
+/* Botones */
+.admin2-btn-principal {
+  min-height: 46px !important;
+  padding: 11px 17px !important;
+  font-size: 15px !important;
+}
+
+.admin2-btn-tabla {
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* Tablas: Usuarios, Ventas, Clientes */
+.admin2-tabla th {
+  padding: 13px 12px !important;
+  font-size: 12px !important;
+  letter-spacing: 0.6px !important;
+}
+
+.admin2-tabla td {
+  padding: 15px 12px !important;
+  font-size: 15px !important;
+}
+
+.admin2-estado {
+  padding: 7px 11px !important;
+  font-size: 13px !important;
+}
+
+.admin2-sesion {
+  font-size: 13px !important;
+}
+
+/* Pedidos / Mesas */
+.admin2-pedido-card > div span {
+  font-size: 14px !important;
+}
+
+.admin2-pedido-card > div strong {
+  font-size: 18px !important;
+}
+
+.admin2-pedido-card p {
+  font-size: 14px !important;
+}
+
+.admin2-pedido-card small {
+  font-size: 13px !important;
+}
+
+.admin2-mesa > span {
+  font-size: 13px !important;
+}
+
+.admin2-mesa > strong {
+  font-size: 34px !important;
+}
+
+.admin2-mesa > div {
+  font-size: 14px !important;
+}
+
+/* Menú del Día */
+.admin2-panel-cabecera h2 {
+  font-size: 24px !important;
+}
+
+.admin2-panel-cabecera p {
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+
+.admin2-panel-cabecera > input {
+  min-height: 44px !important;
+  padding: 0 12px !important;
+  font-size: 15px !important;
+}
+
+.admin2-chip {
+  font-size: 12px !important;
+}
+
+.admin2-menu-dia-explicacion {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.admin2-menu-dia-explicacion strong {
+  font-size: 14px !important;
+}
+
+.admin2-menu-dia-grid label,
+.admin2-config-grid label,
+.admin2-form-grid label,
+.admin2-precios-almuerzo label {
+  gap: 8px !important;
+  font-size: 14px !important;
+  line-height: 1.3 !important;
+}
+
+.admin2-menu-dia-grid input,
+.admin2-config-grid input,
+.admin2-form-grid input,
+.admin2-form-grid select,
+.admin2-precios-almuerzo input {
+  min-height: 46px !important;
+  padding: 11px 12px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+
+.admin2-disponibilidad {
+  min-height: 42px !important;
+  padding: 9px 14px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.admin2-precios-almuerzo label > div span {
+  font-size: 15px !important;
+}
+
+/* Productos */
+.admin2-producto {
+  padding: 18px !important;
+}
+
+.admin2-producto-icono {
+  width: 46px !important;
+  height: 46px !important;
+  font-size: 25px !important;
+}
+
+.admin2-producto-arriba strong {
+  font-size: 16px !important;
+}
+
+.admin2-producto-arriba small {
+  font-size: 13px !important;
+}
+
+.admin2-producto-precio {
+  font-size: 21px !important;
+}
+
+.admin2-producto-tags span {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+
+.admin2-producto-acciones button {
+  min-height: 38px !important;
+  padding: 8px 7px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* Reportes */
+.admin2-reporte-dato {
+  min-height: 52px !important;
+  align-items: center !important;
+}
+
+.admin2-reporte-dato span {
+  font-size: 14px !important;
+}
+
+.admin2-reporte-dato strong {
+  font-size: 17px !important;
+}
+
+.admin2-reportes-filtros-info span {
+  font-size: 14px !important;
+}
+
+.admin2-btn-reporte-secundario {
+  font-size: 14px !important;
+}
+
+/* Modales de productos / usuarios */
+.admin2-modal {
+  width: min(640px, 96vw) !important;
+  padding: 24px !important;
+}
+
+.admin2-modal h2 {
+  font-size: 24px !important;
+}
+
+.admin2-modal-cerrar {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 17px !important;
+}
+
+/* Selector de iconos */
+.admin2-icono-opcion {
+  min-height: 50px !important;
+  font-size: 25px !important;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+
+  .admin2-contenido {
+    padding: 18px !important;
+  }
+
+  .admin2-header h1 {
+    font-size: 27px !important;
+  }
+
+  .admin2-kpis,
+  .admin2-dashboard-grid,
+  .admin2-reportes-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin2-productos-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin2-tabla {
+    min-width: 760px !important;
+  }
+
+  .admin2-menu-dia-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .admin2-precios-almuerzo {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Celular / tablet vertical */
+@media (max-width: 768px) {
+
+  .admin2-contenido {
+    padding: 14px !important;
+  }
+
+  .admin2-header h1 {
+    font-size: 25px !important;
+  }
+
+  .admin2-descripcion {
+    font-size: 14px !important;
+  }
+
+  .admin2-kpis,
+  .admin2-dashboard-grid,
+  .admin2-reportes-grid,
+  .admin2-productos-grid,
+  .admin2-menu-dia-grid,
+  .admin2-precios-almuerzo,
+  .admin2-config-grid,
+  .admin2-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin2-panel {
+    padding: 16px !important;
+  }
+
+  .admin2-tabla {
+    min-width: 720px !important;
+  }
+
+  .admin2-menu-btn,
+  .admin2-cerrar {
+    font-size: 14px !important;
+  }
+
+  .admin2-modal {
+    padding: 18px !important;
+  }
+}
+/* ==========================================================
+   CORRECCIÓN BOTONES ADMINISTRADOR
+   ========================================================== */
+
+/* Acciones de cada producto */
+.admin2-producto-acciones {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+.admin2-producto-acciones button {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+
+  min-height: 42px !important;
+
+  padding: 8px 6px !important;
+
+  font-size: 13px !important;
+  font-weight: 700 !important;
+
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+
+/* Botón guardar menú: tamaño normal */
+.admin2-menu-dia > .admin2-btn-principal {
+  width: auto !important;
+  min-width: 190px !important;
+  min-height: 46px !important;
+
+  padding: 10px 16px !important;
+
+  font-size: 15px !important;
+}
+
+
+/* Tablet */
+@media (max-width: 1100px) {
+
+  .admin2-producto-acciones {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin2-producto-acciones button {
+    width: 100% !important;
+  }
+
+}
+
+
+/* Celular */
+@media (max-width: 600px) {
+
+  .admin2-menu-dia > .admin2-btn-principal {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+}
+/* ==========================================================
+   CORRECCIÓN VISUAL REPORTES
+   ========================================================== */
+
+/* Barra superior: fechas + ventas encontradas + imprimir */
+.admin2-reportes-filtros {
+  display: grid !important;
+  grid-template-columns:
+    minmax(360px, 1fr)
+    minmax(150px, auto)
+    minmax(220px, auto) !important;
+
+  align-items: end !important;
+  gap: 18px !important;
+
+  width: 100% !important;
+}
+
+
+/* Botón cierre completo */
+.admin2-btn-reporte {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 250px !important;
+
+  margin-left: auto !important;
+
+  padding: 10px 14px !important;
+
+  font-size: 14px !important;
+  font-weight: 700 !important;
+
+  white-space: nowrap !important;
+}
+
+
+/* Botones imprimir dentro de reportes */
+.admin2-btn-reporte-secundario {
+  width: auto !important;
+  max-width: 100% !important;
+
+  padding: 9px 13px !important;
+
+  font-size: 14px !important;
+  font-weight: 700 !important;
+
+  white-space: nowrap !important;
+}
+
+
+/* Efectivo / Transferencia */
+.admin2-reporte-forma {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+}
+
+
+/* Tablet */
+@media (max-width: 1050px) {
+
+  .admin2-reportes-filtros {
+    grid-template-columns:
+      1fr 1fr !important;
+  }
+
+  .admin2-reportes-filtros-campos {
+    grid-column: 1 / -1 !important;
+  }
+
+  .admin2-btn-reporte {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+  }
+
+}
+
+
+/* Celular */
+@media (max-width: 650px) {
+
+  .admin2-reportes-filtros {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin2-reportes-filtros-campos {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin2-reportes-filtros-info {
+    width: 100% !important;
+  }
+
+  .admin2-btn-reporte,
+  .admin2-btn-reporte-secundario {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+}
+/* ==========================================================
+   LA SANTA - PULIDO VISUAL MESERO
+   Pegar al FINAL de src/index.css
+   ========================================================== */
+
+
+/* ==========================================================
+   SIDEBAR MESERO
+   ========================================================== */
+
+.sidebar {
+  width: 220px !important;
+}
+
+.sidebar-logo {
+  padding: 20px 16px !important;
+}
+
+.sidebar-logo img {
+  width: 120px !important;
+  max-width: 100% !important;
+}
+
+.sidebar-menu {
+  gap: 8px !important;
+  padding: 16px 10px !important;
+}
+
+.sidebar-opcion {
+  min-height: 46px !important;
+  padding: 11px 13px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.sidebar-opcion > span {
+  font-size: 14px !important;
+}
+
+.sidebar-badge,
+.sidebar-badge-mesa {
+  min-width: 25px !important;
+  height: 25px !important;
+  font-size: 11px !important;
+}
+
+.sidebar-usuario {
+  padding: 16px !important;
+}
+
+.sidebar-usuario strong {
+  font-size: 14px !important;
+  line-height: 1.35 !important;
+}
+
+.sidebar-usuario span {
+  font-size: 13px !important;
+}
+
+.sidebar-salir {
+  min-height: 42px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+
+/* ==========================================================
+   CONTENIDO GENERAL MESERO
+   ========================================================== */
+
+.app-contenido {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 20px !important;
+}
+
+.container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.barra-superiorM {
+  gap: 14px !important;
+  margin-bottom: 18px !important;
+}
+
+.barra-superiorM .usuario {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+.btn-salir {
+  min-height: 42px !important;
+  padding: 9px 13px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+
+/* ==========================================================
+   SELECCIÓN DE MESAS
+   ========================================================== */
+
+.mesas-etiqueta {
+  font-size: 12px !important;
+  letter-spacing: 1.1px !important;
+}
+
+.mesas-encabezado h1 {
+  font-size: 30px !important;
+  line-height: 1.15 !important;
+}
+
+.mesas-encabezado p {
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+
+.mesas-leyenda span {
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+}
+
+.mesas-grid {
+  width: 100% !important;
+  max-width: none !important;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+
+.mesa-card {
+  min-height: 155px !important;
+  padding: 18px !important;
+}
+
+.mesa-card-numero span {
+  font-size: 13px !important;
+}
+
+.mesa-card-numero strong {
+  font-size: 36px !important;
+}
+
+.mesa-card-estado {
+  font-size: 14px !important;
+}
+
+.mesa-card-estado strong {
+  font-size: 14px !important;
+}
+
+
+/* ==========================================================
+   MENÚ / PRODUCTOS
+   ========================================================== */
+
+.pedido-layout {
+  width: 100% !important;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(360px, 420px) !important;
+  gap: 20px !important;
+}
+
+.menu-panel,
+.pedido-panel {
+  padding: 20px !important;
+}
+
+.titulo-seccion {
+  gap: 14px !important;
+}
+
+.titulo-seccion h1 {
+  font-size: 28px !important;
+  line-height: 1.15 !important;
+}
+
+.titulo-seccion p {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.mesa-actual {
+  flex-wrap: wrap !important;
+}
+
+.mesa-actual span {
+  font-size: 15px !important;
+}
+
+.btn-cambiar-mesa {
+  min-height: 40px !important;
+  padding: 8px 11px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.menu-panel .menu-grid {
+  width: 100% !important;
+  max-width: none !important;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.producto-card {
+  min-width: 0 !important;
+  min-height: 108px !important;
+  padding: 15px !important;
+  gap: 12px !important;
+}
+
+.producto-icono {
+  flex: 0 0 auto !important;
+  font-size: 31px !important;
+}
+
+.producto-datos {
+  min-width: 0 !important;
+}
+
+.producto-datos strong {
+  width: 100% !important;
+  overflow-wrap: anywhere !important;
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+}
+
+.producto-datos small {
+  font-size: 13px !important;
+}
+
+.almuerzo-precios-card,
+.menu-dia-resumen {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.menu-opcion-agotada,
+.producto-agotado-etiqueta {
+  font-size: 12px !important;
+}
+
+
+/* ==========================================================
+   PEDIDO ACTUAL
+   ========================================================== */
+
+.pedido-encabezado h2 {
+  font-size: 24px !important;
+}
+
+.pedido-encabezado p {
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+
+.pedido-estado-general {
+  font-size: 13px !important;
+  padding: 7px 10px !important;
+}
+
+.pedido-vacio {
+  font-size: 14px !important;
+}
+
+.pedido-item {
+  padding: 14px !important;
+}
+
+.pedido-item-datos {
+  min-width: 0 !important;
+  gap: 10px !important;
+}
+
+.pedido-item-icono {
+  font-size: 27px !important;
+}
+
+.pedido-item-datos strong {
+  font-size: 15px !important;
+  overflow-wrap: anywhere !important;
+}
+
+.pedido-item-datos small {
+  font-size: 13px !important;
+}
+
+.etiqueta-adicional {
+  font-size: 10px !important;
+}
+
+.pedido-producto-estado {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+}
+
+.pedido-producto-estado strong {
+  font-size: 12px !important;
+}
+
+.btn-retirar-producto {
+  width: 100% !important;
+  min-height: 42px !important;
+  margin-top: 10px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.pedido-item-acciones {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.btn-cantidad {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 20px !important;
+}
+
+.cantidad {
+  min-width: 30px !important;
+  font-size: 16px !important;
+}
+
+.btn-observacion,
+.btn-basura {
+  min-width: 40px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 7px 9px !important;
+  font-size: 15px !important;
+}
+
+.pedido-item-subtotal {
+  font-size: 13px !important;
+}
+
+.pedido-observacion-guardada {
+  gap: 8px !important;
+}
+
+.pedido-observacion-guardada p {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+.pedido-observacion-guardada button {
+  font-size: 12px !important;
+}
+
+.pedido-observacion-formulario label {
+  font-size: 13px !important;
+}
+
+.pedido-observacion-formulario textarea {
+  min-height: 90px !important;
+  padding: 10px !important;
+  font-size: 14px !important;
+}
+
+.pedido-observacion-contador {
+  font-size: 11px !important;
+}
+
+.btn-cancelar-observacion,
+.btn-guardar-observacion {
+  min-height: 40px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+}
+
+
+/* ==========================================================
+   ADICIONALES
+   ========================================================== */
+
+.pedido-adicional-panel {
+  padding: 14px !important;
+}
+
+.pedido-adicional-etiqueta {
+  font-size: 11px !important;
+}
+
+.pedido-adicional-encabezado h3 {
+  font-size: 18px !important;
+}
+
+.pedido-adicional-encabezado p {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+.pedido-adicional-item {
+  min-width: 0 !important;
+}
+
+.pedido-adicional-total span {
+  font-size: 14px !important;
+}
+
+.pedido-adicional-total strong {
+  font-size: 18px !important;
+}
+
+.btn-enviar-adicional {
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 10px 13px !important;
+  font-size: 13px !important;
+}
+
+.pedido-adicional-aviso,
+.pedido-todo-entregado,
+.pedido-confirmado {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+
+/* ==========================================================
+   RESUMEN / ENVIAR / SOLICITAR CUENTA
+   ========================================================== */
+
+.pedido-total span {
+  font-size: 15px !important;
+}
+
+.pedido-total strong {
+  font-size: 25px !important;
+}
+
+.btn-enviar,
+.btn-caja {
+  width: 100% !important;
+  min-height: 46px !important;
+  padding: 11px 14px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+
+/* ==========================================================
+   PEDIDOS ACTIVOS
+   Corrige especialmente los textos diminutos existentes.
+   ========================================================== */
+
+.mesero-activos-etiqueta {
+  font-size: 12px !important;
+}
+
+.mesero-activos-header h1 {
+  font-size: 29px !important;
+}
+
+.mesero-activos-header p {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.mesero-activos-nuevo {
+  min-height: 42px !important;
+  padding: 9px 13px !important;
+  font-size: 13px !important;
+}
+
+.mesero-activos-resumen > div {
+  min-height: 60px !important;
+  padding: 12px 14px !important;
+}
+
+.mesero-activos-resumen span {
+  font-size: 13px !important;
+}
+
+.mesero-activos-resumen strong {
+  font-size: 21px !important;
+}
+
+.mesero-activos-grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+
+.mesero-activo-cabecera {
+  padding: 14px !important;
+}
+
+.mesero-activo-cabecera small {
+  font-size: 11px !important;
+}
+
+.mesero-activo-cabecera h2 {
+  font-size: 30px !important;
+}
+
+.mesero-activo-estado {
+  padding: 6px 9px !important;
+  font-size: 12px !important;
+}
+
+.mesero-activo-datos {
+  gap: 8px !important;
+}
+
+.mesero-activo-datos span {
+  font-size: 12px !important;
+}
+
+.mesero-activo-datos strong {
+  font-size: 15px !important;
+}
+
+.mesero-activo-productos {
+  min-height: 100px !important;
+}
+
+.mesero-activo-productos span {
+  font-size: 13px !important;
+}
+
+.mesero-activo-productos small {
+  font-size: 12px !important;
+}
+
+.mesero-activo-abrir,
+.mesero-activo-caja {
+  min-height: 42px !important;
+  padding: 10px !important;
+  font-size: 13px !important;
+}
+
+.mesero-activos-vacio h2 {
+  font-size: 20px !important;
+}
+
+.mesero-activos-vacio p {
+  font-size: 14px !important;
+}
+
+.mesero-activos-vacio button {
+  min-height: 42px !important;
+  font-size: 13px !important;
+}
+
+
+/* ==========================================================
+   MODAL ALMUERZO
+   ========================================================== */
+
+.almuerzo-modal {
+  width: min(760px, 96vw) !important;
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+  padding: 22px !important;
+}
+
+.almuerzo-modal-cabecera > span {
+  font-size: 12px !important;
+}
+
+.almuerzo-modal-cabecera h2 {
+  font-size: 25px !important;
+}
+
+.almuerzo-modal-cabecera p,
+.almuerzo-modal-cabecera small {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+.almuerzo-tipos {
+  gap: 10px !important;
+}
+
+.almuerzo-tipo {
+  min-height: 90px !important;
+  padding: 12px !important;
+}
+
+.almuerzo-tipo span {
+  font-size: 13px !important;
+}
+
+.almuerzo-tipo strong {
+  font-size: 16px !important;
+}
+
+.almuerzo-tipo small {
+  font-size: 12px !important;
+}
+
+.almuerzo-opciones-bloque h3 {
+  font-size: 16px !important;
+}
+
+.almuerzo-opcion {
+  min-height: 48px !important;
+  padding: 10px 12px !important;
+  font-size: 14px !important;
+}
+
+.almuerzo-opcion span {
+  font-size: 14px !important;
+}
+
+.almuerzo-incluye,
+.almuerzo-incluye strong {
+  font-size: 13px !important;
+}
+
+.almuerzo-confirmar {
+  min-height: 46px !important;
+  padding: 11px 14px !important;
+  font-size: 14px !important;
+}
+
+
+/* ==========================================================
+   TABLET HORIZONTAL
+   ========================================================== */
+
+@media (max-width: 1100px) {
+
+  .app-layout {
+    grid-template-columns:
+      190px minmax(0, 1fr) !important;
+  }
+
+  .sidebar {
+    width: 190px !important;
+  }
+
+  .sidebar-opcion,
+  .sidebar-opcion > span {
+    font-size: 13px !important;
+  }
+
+  .pedido-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pedido-panel {
+    position: static !important;
+  }
+
+  .menu-panel .menu-grid,
+  .mesas-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .mesero-activos-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+}
+
+
+/* ==========================================================
+   TABLET VERTICAL / CELULAR
+   ========================================================== */
+
+@media (max-width: 768px) {
+
+  .app-layout {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .sidebar {
+    position: relative !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--borde) !important;
+  }
+
+  .sidebar-logo {
+    padding: 10px 12px !important;
+    text-align: left !important;
+  }
+
+  .sidebar-logo img {
+    width: 90px !important;
+  }
+
+  .sidebar-menu {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding: 8px 10px 12px !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar-opcion {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 42px !important;
+    white-space: nowrap !important;
+  }
+
+  /*
+    El cierre de sesión ya queda fijo por el bloque
+    de seguridad. Solo afinamos su tamaño.
+  */
+  .sidebar-salir,
+  .btn-salir {
+    min-width: 126px !important;
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+
+  .app-contenido {
+    padding: 12px !important;
+  }
+
+  .barra-superiorM {
+    padding-top: 48px !important;
+  }
+
+  .barra-superiorM .usuario {
+    font-size: 14px !important;
+  }
+
+  .mesas-encabezado,
+  .mesero-activos-header,
+  .titulo-seccion {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .mesas-encabezado h1,
+  .mesero-activos-header h1 {
+    font-size: 25px !important;
+  }
+
+  .mesas-leyenda {
+    justify-content: flex-start !important;
+  }
+
+  .mesas-grid,
+  .menu-panel .menu-grid,
+  .mesero-activos-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .mesa-card {
+    min-height: 135px !important;
+  }
+
+  .pedido-layout {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .menu-panel,
+  .pedido-panel {
+    padding: 14px !important;
+  }
+
+  .producto-card {
+    min-height: 100px !important;
+    padding: 12px !important;
+  }
+
+  .producto-icono {
+    font-size: 27px !important;
+  }
+
+  .producto-datos strong {
+    font-size: 14px !important;
+  }
+
+  .pedido-item-acciones {
+    justify-content: flex-start !important;
+  }
+
+  .mesero-activos-resumen {
+    grid-template-columns: 1fr !important;
+  }
+
+  .almuerzo-tipos {
+    grid-template-columns: 1fr !important;
+  }
+
+}
+
+
+/* ==========================================================
+   CELULAR PEQUEÑO
+   ========================================================== */
+
+@media (max-width: 520px) {
+
+  .app-contenido {
+    padding: 10px !important;
+  }
+
+  .mesas-grid,
+  .menu-panel .menu-grid,
+  .mesero-activos-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mesas-leyenda {
+    align-items: stretch !important;
+  }
+
+  .mesas-leyenda span {
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  .mesa-card {
+    min-height: 125px !important;
+  }
+
+  .titulo-seccion h1 {
+    font-size: 23px !important;
+  }
+
+  .mesa-actual {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .btn-cambiar-mesa {
+    width: 100% !important;
+  }
+
+  .producto-card {
+    min-height: 92px !important;
+  }
+
+  .pedido-item {
+    padding: 12px !important;
+  }
+
+  .pedido-item-datos {
+    align-items: flex-start !important;
+  }
+
+  .pedido-item-acciones {
+    display: grid !important;
+    grid-template-columns:
+      40px 32px 40px 1fr 1fr !important;
+    align-items: center !important;
+  }
+
+  .btn-observacion,
+  .btn-basura {
+    width: 100% !important;
+  }
+
+  .pedido-observacion-botones {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .pedido-observacion-botones button {
+    width: 100% !important;
+  }
+
+  .mesero-activo-cabecera {
+    align-items: flex-start !important;
+  }
+
+  .mesero-activo-datos {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .mesero-activo-datos span {
+    font-size: 11px !important;
+  }
+
+  .mesero-activo-datos strong {
+    font-size: 14px !important;
+  }
+
+  .almuerzo-modal {
+    width: calc(100vw - 16px) !important;
+    padding: 16px !important;
+  }
+
+  .almuerzo-modal-cabecera h2 {
+    font-size: 22px !important;
+  }
+
+}
+/* ==========================================================
+   CORRECCIÓN TARJETA ALMUERZOS - MESERO
+   ========================================================== */
+
+.producto-datos {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+/* Precio del almuerzo */
+.almuerzo-precios-card {
+  display: block !important;
+  width: 100% !important;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+
+  margin-top: 5px !important;
+}
+
+/* Lista del menú */
+.menu-dia-resumen {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.menu-dia-resumen b {
+  font-size: 10px !important;
+}
+
+.menu-dia-resumen small {
+  width: 100% !important;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+
+
+/* En tablet, Almuerzos ocupa toda la fila */
+@media (min-width: 521px) and (max-width: 1100px) {
+
+  .producto-card:has(.almuerzo-precios-card) {
+    grid-column: 1 / -1 !important;
+
+    min-height: 165px !important;
+
+    align-items: flex-start !important;
+  }
+
+  .producto-card:has(.almuerzo-precios-card)
+  .producto-icono {
+    margin-top: 4px !important;
+  }
+
+}
+
+
+/* En celular vuelve a una sola columna normal */
+@media (max-width: 520px) {
+
+  .producto-card:has(.almuerzo-precios-card) {
+    grid-column: auto !important;
+
+    min-height: 170px !important;
+
+    align-items: flex-start !important;
+  }
+
+}
+/* ==========================================================
+   LA SANTA - PULIDO VISUAL COCINA
+   Pegar al FINAL de src/index.css
+   ========================================================== */
+
+
+/* ==========================================================
+   LAYOUT GENERAL
+   ========================================================== */
+
+.despacho-layout {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.despacho-sidebar {
+  width: 220px !important;
+  min-width: 220px !important;
+}
+
+.despacho-contenido {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 20px !important;
+}
+
+
+/* ==========================================================
+   SIDEBAR
+   ========================================================== */
+
+.despacho-logo {
+  padding: 18px 14px !important;
+}
+
+.despacho-logo-imagen {
+  width: 105px !important;
+  max-width: 100% !important;
+}
+
+.despacho-logo span {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.despacho-menu {
+  gap: 8px !important;
+  padding: 14px 10px !important;
+}
+
+.despacho-opcion {
+  min-height: 46px !important;
+  padding: 11px 12px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.despacho-opcion span {
+  font-size: 14px !important;
+}
+
+.cocina-menu-contador {
+  min-width: 25px !important;
+  height: 25px !important;
+  font-size: 11px !important;
+}
+
+.despacho-usuario {
+  padding: 14px !important;
+}
+
+.despacho-avatar {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 13px !important;
+}
+
+.despacho-usuario strong {
+  font-size: 14px !important;
+}
+
+.despacho-usuario span {
+  font-size: 12px !important;
+}
+
+.despacho-volver-mesero,
+.despacho-cerrar {
+  min-height: 42px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+
+/* ==========================================================
+   ENCABEZADO COCINA
+   ========================================================== */
+
+.despacho-etiqueta {
+  font-size: 12px !important;
+  letter-spacing: 1px !important;
+}
+
+.despacho-encabezado h1 {
+  font-size: 30px !important;
+  line-height: 1.15 !important;
+}
+
+.despacho-encabezado p {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.cocina-resumen-multimesa {
+  gap: 10px !important;
+}
+
+.cocina-resumen-multimesa > div {
+  min-width: 110px !important;
+  min-height: 70px !important;
+  padding: 10px 12px !important;
+}
+
+.cocina-resumen-multimesa span {
+  font-size: 12px !important;
+}
+
+.cocina-resumen-multimesa strong {
+  font-size: 22px !important;
+}
+
+
+/* ==========================================================
+   TARJETAS DE MESAS
+   ========================================================== */
+
+.cocina-mesas-masonry {
+  gap: 16px !important;
+}
+
+.cocina-mesas-columna {
+  gap: 16px !important;
+}
+
+.cocina-mesa-card {
+  min-width: 0 !important;
+  padding: 16px !important;
+}
+
+.cocina-mesa-cabecera {
+  gap: 12px !important;
+}
+
+.cocina-mesa-etiqueta {
+  font-size: 11px !important;
+}
+
+.cocina-mesa-cabecera h2 {
+  font-size: 32px !important;
+}
+
+.cocina-mesa-cabecera-derecha {
+  gap: 5px !important;
+}
+
+.cocina-mesa-estado {
+  padding: 7px 10px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.cocina-mesa-cabecera-derecha small {
+  font-size: 12px !important;
+}
+
+
+/* ==========================================================
+   RESUMEN DE MESA
+   ========================================================== */
+
+.cocina-mesa-resumen {
+  gap: 9px !important;
+  flex-wrap: wrap !important;
+}
+
+.cocina-mesa-resumen span {
+  font-size: 13px !important;
+}
+
+.cocina-mesa-resumen b {
+  font-size: 14px !important;
+}
+
+.cocina-adicional-resumen {
+  padding: 6px 9px !important;
+  font-size: 12px !important;
+}
+
+
+/* ==========================================================
+   PRODUCTOS DE COCINA
+   ========================================================== */
+
+.cocina-mesa-productos {
+  gap: 10px !important;
+}
+
+.cocina-mesa-producto {
+  min-width: 0 !important;
+  padding: 12px !important;
+  gap: 12px !important;
+}
+
+.cocina-mesa-producto-cantidad {
+  min-width: 38px !important;
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 17px !important;
+}
+
+.cocina-mesa-producto-info {
+  min-width: 0 !important;
+}
+
+.cocina-mesa-producto-titulo {
+  gap: 8px !important;
+}
+
+.cocina-mesa-producto-titulo > span {
+  font-size: 25px !important;
+}
+
+.cocina-mesa-producto-titulo strong {
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.cocina-producto-estado {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-top: 8px !important;
+  padding: 6px 9px !important;
+  font-size: 12px !important;
+}
+
+.cocina-producto-adicional {
+  display: inline-block !important;
+  margin-top: 7px !important;
+  padding: 5px 8px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+
+/* ==========================================================
+   ALMUERZOS EN COCINA
+   ========================================================== */
+
+.cocina-almuerzo-detalle {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-top: 8px !important;
+  gap: 5px !important;
+}
+
+.cocina-almuerzo-detalle span {
+  display: block !important;
+  width: 100% !important;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+
+/* ==========================================================
+   OBSERVACIONES
+   ========================================================== */
+
+.cocina-producto-observacion {
+  width: 100% !important;
+  min-width: 0 !important;
+
+  gap: 7px !important;
+  padding: 8px 10px !important;
+  margin-top: 8px !important;
+}
+
+.cocina-producto-observacion b {
+  font-size: 14px !important;
+}
+
+.cocina-producto-observacion span {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  overflow-wrap: anywhere !important;
+}
+
+
+/* ==========================================================
+   ACCIONES
+   ========================================================== */
+
+.cocina-mesa-producto-accion {
+  min-width: 115px !important;
+}
+
+.btn-producto-listo {
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+.cocina-mesa-producto-accion small {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+
+.cocina-espera-retiro,
+.cocina-entregado {
+  font-size: 12px !important;
+}
+
+.cocina-iniciar-mesa {
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 10px 13px !important;
+  margin-top: 12px !important;
+
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.cocina-mesa-lista-aviso {
+  margin-top: 12px !important;
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+
+
+/* ==========================================================
+   BARRA DE PROGRESO
+   ========================================================== */
+
+.cocina-mesa-progreso {
+  height: 8px !important;
+  margin: 10px 0 !important;
+}
+
+
+/* ==========================================================
+   DISPONIBILIDAD DE PRODUCTOS
+   ========================================================== */
+
+.cocina-disponibilidad {
+  width: 100% !important;
+}
+
+.cocina-disponibilidad-grid {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.cocina-disponibilidad-bloque {
+  min-width: 0 !important;
+  padding: 18px !important;
+}
+
+.cocina-disponibilidad-bloque h3 {
+  font-size: 18px !important;
+}
+
+.cocina-menu-dia-titulo {
+  gap: 10px !important;
+}
+
+.cocina-menu-dia-titulo small {
+  font-size: 12px !important;
+}
+
+.cocina-disponibilidad-lista {
+  gap: 9px !important;
+}
+
+.cocina-disponibilidad-item {
+  min-width: 0 !important;
+  gap: 12px !important;
+  padding: 11px 12px !important;
+}
+
+.cocina-disponibilidad-icono {
+  font-size: 24px !important;
+}
+
+.cocina-disponibilidad-item strong {
+  font-size: 14px !important;
+  overflow-wrap: anywhere !important;
+}
+
+.cocina-opcion-menu-info small {
+  font-size: 11px !important;
+}
+
+.cocina-opcion-menu-info strong {
+  font-size: 14px !important;
+}
+
+.cocina-btn-disponibilidad {
+  min-width: 125px !important;
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.cocina-disponibilidad-vacio {
+  padding: 22px !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+
+/* ==========================================================
+   HISTORIAL
+   ========================================================== */
+
+.cocina-historial,
+.cocina-historial-tabla,
+.despacho-vacio {
+  font-size: 14px !important;
+}
+
+.despacho-vacio span {
+  font-size: 38px !important;
+}
+
+.despacho-vacio h2 {
+  font-size: 21px !important;
+}
+
+.despacho-vacio p {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+
+/* ==========================================================
+   TABLET / MONITOR MEDIANO
+   ========================================================== */
+
+@media (max-width: 1150px) {
+
+  .despacho-sidebar {
+    width: 190px !important;
+    min-width: 190px !important;
+  }
+
+  .despacho-contenido {
+    padding: 16px !important;
+  }
+
+  .despacho-opcion,
+  .despacho-opcion span {
+    font-size: 13px !important;
+  }
+
+  .cocina-resumen-multimesa > div {
+    min-width: 95px !important;
+  }
+
+  /*
+    En tablet mantenemos dos columnas si hay espacio,
+    pero reducimos el gap.
+  */
+  .cocina-mesas-masonry {
+    gap: 12px !important;
+  }
+
+  .cocina-mesas-columna {
+    gap: 12px !important;
+  }
+
+  .cocina-mesa-card {
+    padding: 14px !important;
+  }
+
+  .cocina-mesa-producto {
+    display: grid !important;
+    grid-template-columns:
+      38px minmax(0, 1fr) !important;
+  }
+
+  .cocina-mesa-producto-accion {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .btn-producto-listo {
+    width: 100% !important;
+  }
+
+}
+
+
+/* ==========================================================
+   TABLET VERTICAL
+   ========================================================== */
+
+@media (max-width: 850px) {
+
+  .despacho-layout {
+    display: block !important;
+  }
+
+  .despacho-sidebar {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--borde) !important;
+  }
+
+  .despacho-logo {
+    padding: 10px 12px !important;
+  }
+
+  .despacho-logo-imagen {
+    width: 82px !important;
+  }
+
+  .despacho-menu {
+    display: flex !important;
+    flex-direction: row !important;
+
+    width: 100% !important;
+
+    overflow-x: auto !important;
+    gap: 8px !important;
+
+    padding: 8px 10px 12px !important;
+
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .despacho-opcion {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 42px !important;
+
+    white-space: nowrap !important;
+  }
+
+  .despacho-usuario {
+    display: none !important;
+  }
+
+  /*
+    Los botones de volver/cerrar deben permanecer visibles
+    aunque el menú lateral cambie de forma.
+  */
+  .despacho-volver-mesero,
+  .despacho-cerrar {
+    position: fixed !important;
+    z-index: 9999 !important;
+
+    top: 10px !important;
+
+    min-height: 40px !important;
+    padding: 8px 10px !important;
+
+    font-size: 12px !important;
+  }
+
+  .despacho-cerrar {
+    right: 10px !important;
+  }
+
+  .despacho-volver-mesero {
+    right: 145px !important;
+  }
+
+  .despacho-contenido {
+    padding: 14px !important;
+    padding-top: 54px !important;
+  }
+
+  .despacho-encabezado {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+  }
+
+  .despacho-encabezado h1 {
+    font-size: 25px !important;
+  }
+
+  .cocina-resumen-multimesa {
+    display: grid !important;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .cocina-resumen-multimesa > div {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  /*
+    En tablet vertical usamos una sola columna real.
+  */
+  .cocina-mesas-masonry {
+    display: block !important;
+  }
+
+  .cocina-mesas-columna {
+    display: contents !important;
+  }
+
+  .cocina-mesa-card {
+    margin-bottom: 14px !important;
+  }
+
+  .cocina-disponibilidad-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+}
+
+
+/* ==========================================================
+   CELULAR
+   ========================================================== */
+
+@media (max-width: 600px) {
+
+  .despacho-contenido {
+    padding: 10px !important;
+    padding-top: 54px !important;
+  }
+
+  .despacho-encabezado h1 {
+    font-size: 23px !important;
+  }
+
+  .cocina-resumen-multimesa {
+    grid-template-columns: 1fr !important;
+  }
+
+  .cocina-resumen-multimesa > div {
+    min-height: 56px !important;
+  }
+
+  .cocina-mesa-cabecera {
+    align-items: flex-start !important;
+  }
+
+  .cocina-mesa-cabecera h2 {
+    font-size: 28px !important;
+  }
+
+  .cocina-mesa-cabecera-derecha {
+    align-items: flex-end !important;
+  }
+
+  .cocina-mesa-producto {
+    padding: 10px !important;
+  }
+
+  .cocina-mesa-producto-titulo strong {
+    font-size: 14px !important;
+  }
+
+  .cocina-mesa-producto-cantidad {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    font-size: 15px !important;
+  }
+
+  .cocina-disponibilidad-item {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .cocina-btn-disponibilidad {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .despacho-volver-mesero {
+    right: 135px !important;
+  }
+
+}
+/* ==========================================================
+   LA SANTA - PULIDO VISUAL CAJA
+   Pegar al FINAL de src/index.css
+   ========================================================== */
+
+/* Layout general */
+.caja-layout {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.caja-sidebar {
+  width: 220px !important;
+  min-width: 220px !important;
+  padding: 20px 14px !important;
+}
+
+.caja-contenido {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 20px !important;
+}
+
+/* Sidebar */
+.caja-logo {
+  padding: 10px 8px 18px !important;
+}
+
+.caja-logo-imagen {
+  width: 105px !important;
+  max-width: 100% !important;
+}
+
+.caja-logo-modulo {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.caja-menu {
+  gap: 8px !important;
+}
+
+.caja-opcion {
+  min-height: 46px !important;
+  padding: 11px 12px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.caja-usuario {
+  padding: 14px 8px !important;
+}
+
+.caja-avatar {
+  width: 38px !important;
+  height: 38px !important;
+  font-size: 13px !important;
+}
+
+.caja-usuario strong {
+  font-size: 14px !important;
+}
+
+.caja-usuario span {
+  font-size: 12px !important;
+}
+
+.caja-cerrar {
+  min-height: 42px !important;
+  padding: 9px 11px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+/* Encabezado */
+.caja-ruta,
+.caja-etiqueta {
+  font-size: 12px !important;
+  letter-spacing: 1px !important;
+}
+
+.caja-encabezado h1,
+.caja-encabezado-info h1 {
+  font-size: 30px !important;
+  line-height: 1.15 !important;
+}
+
+.caja-encabezado p,
+.caja-encabezado-info p {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.caja-encabezado-estado {
+  gap: 8px !important;
+  font-size: 13px !important;
+}
+
+/* Cuentas pendientes */
+.caja-cuentas-titulo {
+  font-size: 16px !important;
+  margin-bottom: 10px !important;
+}
+
+.caja-cuentas-lista {
+  gap: 10px !important;
+}
+
+.caja-mesa-compacta {
+  min-height: 44px !important;
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.caja-mesa-compacta strong {
+  font-size: 15px !important;
+}
+
+/* Grid principal */
+.caja-grid {
+  width: 100% !important;
+  max-width: 1400px !important;
+  grid-template-columns:
+    minmax(0, 1.3fr) minmax(360px, 0.7fr) !important;
+  gap: 20px !important;
+}
+
+.caja-cuenta,
+.caja-pago {
+  min-width: 0 !important;
+}
+
+.caja-cuenta {
+  padding: 18px !important;
+}
+
+.caja-numero {
+  font-size: 11px !important;
+}
+
+.caja-cuenta h2 {
+  font-size: 26px !important;
+}
+
+/* Productos */
+.caja-producto {
+  min-width: 0 !important;
+  padding: 14px 0 !important;
+  gap: 14px !important;
+}
+
+.caja-producto-principal {
+  min-width: 0 !important;
+  gap: 10px !important;
+}
+
+.caja-producto-icono {
+  flex: 0 0 auto !important;
+  font-size: 26px !important;
+}
+
+.caja-producto-info {
+  min-width: 0 !important;
+}
+
+.caja-producto-info strong {
+  font-size: 15px !important;
+  line-height: 1.3 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.caja-producto-info small,
+.caja-observacion {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.caja-producto-subtotal {
+  flex: 0 0 auto !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+/* Totales */
+.caja-totales > div {
+  min-height: 40px !important;
+  font-size: 13px !important;
+}
+
+.caja-total-final {
+  font-size: 18px !important;
+}
+
+.caja-total-final strong {
+  font-size: 24px !important;
+}
+
+/* Cliente */
+.caja-cliente {
+  padding: 16px !important;
+}
+
+.caja-cliente-titulo {
+  font-size: 17px !important;
+}
+
+.caja-cliente-opciones {
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+.caja-cliente-opciones button {
+  min-height: 42px !important;
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.caja-cliente-formulario {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.caja-cliente-formulario label {
+  min-width: 0 !important;
+  gap: 7px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.caja-cliente-formulario input {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 10px 11px !important;
+  font-size: 14px !important;
+}
+
+.caja-cliente-campo-completo {
+  grid-column: 1 / -1 !important;
+}
+
+/* Pago */
+.caja-pago {
+  padding: 18px !important;
+}
+
+.caja-pago-titulo {
+  font-size: 18px !important;
+}
+
+.caja-metodos {
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+.caja-metodo {
+  min-width: 0 !important;
+  min-height: 82px !important;
+  padding: 12px 10px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.caja-metodo span {
+  font-size: 22px !important;
+}
+
+.caja-formulario-pago label {
+  gap: 7px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+}
+
+.caja-input-dinero,
+.caja-input-referencia {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  padding: 10px 12px !important;
+  font-size: 16px !important;
+}
+
+.caja-cambio {
+  padding: 11px 12px !important;
+  font-size: 14px !important;
+}
+
+.caja-total-cobrar {
+  font-size: 14px !important;
+}
+
+.caja-total-cobrar strong {
+  font-size: 25px !important;
+}
+
+.caja-btn-cobrar {
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 11px 14px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+}
+
+/* Historial */
+.caja-historial-item {
+  min-width: 0 !important;
+  padding: 14px !important;
+  gap: 12px !important;
+}
+
+.caja-historial-item strong {
+  font-size: 14px !important;
+}
+
+.caja-historial-item span,
+.caja-historial-item small {
+  font-size: 12px !important;
+}
+
+.btn-ver-comprobante {
+  min-height: 38px !important;
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* Vacío */
+.caja-vacia h2,
+.caja-vacia-mejorada h2 {
+  font-size: 21px !important;
+}
+
+.caja-vacia p,
+.caja-vacia-mejorada p {
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+}
+
+/* Pago exitoso */
+.pago-exitoso-modal {
+  width: min(520px, 94vw) !important;
+  padding: 24px !important;
+}
+
+.pago-exitoso-modal h2 {
+  font-size: 23px !important;
+}
+
+.pago-exitoso-resumen span {
+  font-size: 12px !important;
+}
+
+.pago-exitoso-resumen strong {
+  font-size: 16px !important;
+}
+
+.btn-imprimir-inmediato,
+.btn-finalizar-pago {
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+/* Comprobante */
+.comprobante-modal {
+  width: min(520px, 94vw) !important;
+  padding: 24px !important;
+}
+
+.comprobante-logo h2 {
+  font-size: 23px !important;
+}
+
+.comprobante-datos,
+.comprobante-productos,
+.comprobante-pago {
+  font-size: 12px !important;
+}
+
+.comprobante-total {
+  font-size: 17px !important;
+}
+
+.comprobante-imprimir {
+  width: 100% !important;
+  min-height: 44px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+}
+
+/* Tablet */
+@media (max-width: 1150px) {
+  .caja-sidebar {
+    width: 190px !important;
+    min-width: 190px !important;
+  }
+
+  .caja-contenido {
+    padding: 16px !important;
+  }
+
+  .caja-grid {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(320px, 0.8fr) !important;
+    gap: 14px !important;
+  }
+
+  .caja-cliente-formulario {
+    grid-template-columns: 1fr !important;
+  }
+
+  .caja-cliente-campo-completo {
+    grid-column: auto !important;
+  }
+}
+
+/* Tablet vertical */
+@media (max-width: 850px) {
+  .caja-layout {
+    display: block !important;
+  }
+
+  .caja-sidebar {
+    position: relative !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    border-right: 0 !important;
+  }
+
+  .caja-logo-imagen {
+    width: 82px !important;
+  }
+
+  .caja-menu {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    gap: 8px !important;
+    padding: 8px 10px 12px !important;
+  }
+
+  .caja-opcion {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-height: 42px !important;
+    white-space: nowrap !important;
+  }
+
+  .caja-usuario {
+    display: none !important;
+  }
+
+  .caja-cerrar {
+    position: fixed !important;
+    z-index: 9999 !important;
+    top: 10px !important;
+    right: 10px !important;
+    min-height: 40px !important;
+    font-size: 12px !important;
+  }
+
+  .caja-contenido {
+    padding: 14px !important;
+    padding-top: 54px !important;
+  }
+
+  .caja-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .caja-cliente-formulario {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .caja-cliente-campo-completo {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .caja-contenido {
+    padding: 10px !important;
+    padding-top: 54px !important;
+  }
+
+  .caja-encabezado h1,
+  .caja-encabezado-info h1 {
+    font-size: 23px !important;
+  }
+
+  .caja-cuentas-lista,
+  .caja-cliente-opciones,
+  .caja-cliente-formulario,
+  .caja-metodos {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .caja-mesa-compacta,
+  .caja-cliente-opciones button {
+    width: 100% !important;
+  }
+
+  .caja-historial-item {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .caja-historial-derecha,
+  .btn-ver-comprobante {
+    width: 100% !important;
+  }
+
+  .pago-exitoso-acciones {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .btn-imprimir-inmediato,
+  .btn-finalizar-pago {
+    width: 100% !important;
+  }
+
+  .comprobante-modal,
+  .pago-exitoso-modal {
+    width: calc(100vw - 16px) !important;
+    padding: 16px !important;
+  }
+}
+/* ==========================================================
+   LA SANTA - PULIDO VISUAL GENERAL FINAL
+   Pegar al FINAL de src/index.css
+   ========================================================== */
+
+/* ==========================================================
+   SEGURIDAD VISUAL GLOBAL
+   ========================================================== */
+
+html,
+body,
+#root {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 100% !important;
+}
+
+html {
+  overflow-x: hidden !important;
+}
+
+body {
+  overflow-x: hidden !important;
+}
+
+* {
+  box-sizing: border-box !important;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100% !important;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit !important;
+}
+
+
+/* ==========================================================
+   LOGIN
+   ========================================================== */
+
+.login-page {
+  width: 100% !important;
+  min-height: 100vh !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  padding: 24px !important;
+}
+
+.login-card {
+  width: min(430px, 100%) !important;
+  max-width: 430px !important;
+
+  padding: 30px !important;
+
+  border-radius: 18px !important;
+}
+
+.login-logo {
+  width: 150px !important;
+  max-width: 70% !important;
+
+  margin: 0 auto 22px !important;
+}
+
+.login-card label {
+  margin-top: 10px !important;
+  margin-bottom: 7px !important;
+
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.login-card input {
+  width: 100% !important;
+
+  min-height: 48px !important;
+
+  padding: 11px 13px !important;
+
+  font-size: 16px !important;
+
+  border-radius: 10px !important;
+}
+
+.btn-login {
+  width: 100% !important;
+
+  min-height: 48px !important;
+
+  margin-top: 20px !important;
+
+  padding: 11px 14px !important;
+
+  font-size: 16px !important;
+  font-weight: 800 !important;
+
+  border-radius: 10px !important;
+}
+
+.login-card > span {
+  display: block !important;
+
+  margin-top: 15px !important;
+
+  text-align: center !important;
+
+  font-size: 13px !important;
+}
+
+
+/* ==========================================================
+   BOTONES GENERALES
+   ========================================================== */
+
+button {
+  max-width: 100% !important;
+}
+
+button:disabled {
+  cursor: not-allowed !important;
+}
+
+
+/* ==========================================================
+   CAMPOS GENERALES
+   ========================================================== */
+
+input,
+select,
+textarea {
+  max-width: 100% !important;
+}
+
+textarea {
+  resize: vertical !important;
+}
+
+
+/* ==========================================================
+   MODALES GENERALES
+   ========================================================== */
+
+.modal-overlay,
+.admin2-modal-overlay,
+.comprobante-overlay,
+.pago-exitoso-overlay,
+.almuerzo-modal-overlay {
+  padding: 12px !important;
+
+  overflow-y: auto !important;
+}
+
+.admin2-modal,
+.comprobante-modal,
+.pago-exitoso-modal,
+.almuerzo-modal {
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100vh - 24px) !important;
+
+  overflow-y: auto !important;
+}
+
+
+/* ==========================================================
+   TABLAS
+   ========================================================== */
+
+.admin2-tabla-contenedor,
+.tabla-contenedor,
+.caja-tabla-contenedor {
+  width: 100% !important;
+
+  overflow-x: auto !important;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* ==========================================================
+   TEXTO: EVITAR DESBORDES
+   ========================================================== */
+
+.admin2-panel,
+.admin2-producto,
+.mesa-card,
+.producto-card,
+.pedido-item,
+.cocina-mesa-card,
+.cocina-mesa-producto,
+.caja-cuenta,
+.caja-pago,
+.caja-producto,
+.mesero-activo-card {
+  min-width: 0 !important;
+}
+
+.admin2-panel *,
+.admin2-producto *,
+.mesa-card *,
+.producto-card *,
+.pedido-item *,
+.cocina-mesa-card *,
+.cocina-mesa-producto *,
+.caja-cuenta *,
+.caja-pago *,
+.caja-producto *,
+.mesero-activo-card * {
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   TABLET
+   ========================================================== */
+
+@media (max-width: 900px) {
+
+  .login-page {
+    padding: 18px !important;
+  }
+
+  .login-card {
+    padding: 26px !important;
+  }
+
+}
+
+
+/* ==========================================================
+   CELULAR
+   ========================================================== */
+
+@media (max-width: 600px) {
+
+  body {
+    font-size: 14px !important;
+  }
+
+  .login-page {
+    align-items: flex-start !important;
+
+    padding: 18px 12px !important;
+    padding-top: max(35px, env(safe-area-inset-top)) !important;
+  }
+
+  .login-card {
+    width: 100% !important;
+
+    padding: 22px 18px !important;
+
+    border-radius: 15px !important;
+  }
+
+  .login-logo {
+    width: 125px !important;
+  }
+
+  .login-card input,
+  .btn-login {
+    min-height: 48px !important;
+
+    font-size: 16px !important;
+  }
+
+  /*
+    16px en inputs evita el zoom automático de Safari/iPhone.
+  */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+}
+
+
+/* ==========================================================
+   PANTALLAS MUY PEQUEÑAS
+   ========================================================== */
+
+@media (max-width: 380px) {
+
+  .login-card {
+    padding: 18px 14px !important;
+  }
+
+  .login-logo {
+    width: 110px !important;
   }
 
 }
