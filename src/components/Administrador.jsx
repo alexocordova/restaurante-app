@@ -300,7 +300,6 @@ function Administrador({
           datos.estadoPedido === "listo"
       ).length;
 
-
     const clientesIdentificados = [];
 
     const clientesVistos = new Set();
@@ -1435,7 +1434,7 @@ function Administrador({
     };
 
 
-    let guardado = false;
+    let guardado;
 
 
     if (productoEditando) {
@@ -1577,7 +1576,7 @@ function Administrador({
       return;
     }
 
-    let guardado = false;
+    let guardado;
 
     if (usuarioEditando) {
       guardado = await actualizarUsuario(

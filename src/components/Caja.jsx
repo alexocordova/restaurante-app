@@ -8,7 +8,6 @@ function Caja({
   seleccionarCuenta,
   usuarioActual,
   ultimaVenta,
-  limpiarUltimaVenta,
   finalizarCobro,
   cobrarPedido,
   cerrarSesion

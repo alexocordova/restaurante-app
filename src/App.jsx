@@ -1818,9 +1818,9 @@ const [historialCocina, setHistorialCocina] = useState([]);
             "La sesión fue cerrada, venció o dejó de ser válida."
           );
         }
-      } catch (error) {
-        // Un corte breve de red no debe cerrar la sesión.
-      }
+      } catch {
+  // Un corte breve de red no debe cerrar la sesión.
+}
     };
 
     const intervalo = setInterval(

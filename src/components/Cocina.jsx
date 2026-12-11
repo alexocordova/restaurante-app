@@ -293,52 +293,6 @@ function Cocina({
     );
 
   };
-
-
-  const contarProductosListos = (
-    datosMesa
-  ) =>
-    datosMesa.pedido.filter(
-      (item) => {
-
-        const estado =
-          obtenerEstadoProducto(
-            datosMesa,
-            item
-          );
-
-        return (
-          estado === "listo" ||
-          estado === "retirado"
-        );
-
-      }
-    ).length;
-
-
-  const calcularPorcentaje = (
-    datosMesa
-  ) => {
-
-    if (
-      datosMesa.pedido.length === 0
-    ) {
-      return 0;
-    }
-
-    return Math.round(
-      (
-        contarProductosListos(
-          datosMesa
-        ) /
-        datosMesa.pedido.length
-      ) *
-        100
-    );
-
-  };
-
-
   const tituloAlmuerzo = (
     item
   ) => {
